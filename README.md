@@ -19,7 +19,7 @@
 
 ## 下载
 
-到 [Releases](https://github.com/KBrown102/deskcanvas/releases) 下载 NSIS 安装版或便携版。
+到 [Releases](https://github.com/KBrown102/wildcode-wallpaper/releases) 下载 NSIS 安装版或便携版。
 
 ## 快速开始
 
@@ -56,15 +56,17 @@ node scripts/make-icon.js
 
 ## 代码签名
 
-当前产物是未签名的。装的时候 Windows SmartScreen 会拦一次，点「更多信息 → 仍要运行」可以继续；某些企业策略或杀软会直接拦下。
+**暂时没签。** 手上没有代码签名证书，打包时 electron-builder 会跳过签名（日志里每个 exe 都是 `no signing info identified, signing is skipped`），发布的安装包和便携版都是未签名的裸包。
 
-要签，需要一张代码签名证书，在 `electron-builder.json` 里配 `win.certificateFile` + `certificatePassword`（或走 `CSC_LINK` / `CSC_KEY_PASSWORD` 环境变量），然后正常 `npm run build` 就会带上签名。
+实际影响：Windows SmartScreen 第一次运行会拦一次，点「更多信息 → 仍要运行」能继续；个别杀软或企业管控策略会直接拦下，这种解释成本比技术成本高。
 
-三种选择：
+以后拿到证书再补，不需要改代码：
 
-- **自签名证书**（PowerShell `New-SelfSignedCertificate` + signtool）：免费，但只解决自己机器或手动信任过证书的机器，对外发布等于没签
-- **OV 代码签名证书**：能消除「未知发布者」，但新证书仍有 SmartScreen 信誉积累期，得靠下载量慢慢养
-- **EV 代码签名证书**：有硬件令牌或云签名服务，SmartScreen 直接放行，价格和流程都最重
+- 在 `electron-builder.json` 里配 `win.certificateFile` + `certificatePassword`
+- 或者用 `CSC_LINK` / `CSC_KEY_PASSWORD` 环境变量
+- 重新 `npm run build` 就会带上签名
+
+自签名证书（`New-SelfSignedCertificate` + signtool）技术上可行，但只对自己机器或手动信任过证书的机器有效，对外发布等于没签，所以不走这条路。
 
 ## 技术栈
 

@@ -27,10 +27,12 @@ function createWindow(): void {
   const themeBase = findTheme(String(getSetting('theme') || '')).base;
 
   mainWindow = new BrowserWindow({
-    width: 1200,
-    height: 800,
-    minWidth: 900,
-    minHeight: 600,
+    // 尺寸对齐 WildCode 系统优化工具（1180×760），固定不可拉伸
+    width: 1180,
+    height: 760,
+    resizable: false,
+    maximizable: false,
+    fullscreenable: false,
     title: APP_TITLE,
     // 无边框窗口，标题栏由渲染进程自己画（含品牌与窗口按钮）
     frame: false,

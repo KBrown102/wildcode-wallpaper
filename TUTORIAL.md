@@ -140,5 +140,5 @@ AI 生成的壁纸在详情页会多一个「优化此壁纸」按钮，带着�
 
 ## 10. 反馈
 
-- 仓库：<https://github.com/KBrown102/deskcanvas>
+- 仓库：<https://github.com/KBrown102/wildcode-wallpaper>
 - 问题：在 Issues 里说明系统版本、壁纸类型、报错原文，附上生成历史里的错误信息更快定位
