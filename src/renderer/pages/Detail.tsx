@@ -4,18 +4,19 @@ import type { Wallpaper } from '../../shared/types';
 
 // 颜色常量（与 Gallery 一致）
 const C = {
-  bg: '#0F0F1A',
-  card: 'rgba(255,255,255,0.06)',
-  text: '#F0F0F5',
-  text2: 'rgba(240,240,245,0.6)',
-  text3: 'rgba(240,240,245,0.35)',
-  brand: '#6C5CE7',
-  brandLight: '#A29BFE',
-  success: '#00B894',
-  error: '#E17055',
-  border: 'rgba(255,255,255,0.08)',
-  borderLight: 'rgba(255,255,255,0.06)',
-  pink: '#fd79a8',
+  bg: 'var(--color-bg-base)',
+  card: 'var(--surface-06)',
+  text: 'var(--color-text-primary)',
+  text2: 'var(--color-text-secondary)',
+  text3: 'var(--color-text-tertiary)',
+  brand: 'var(--color-brand)',
+  brandLight: 'var(--color-brand-light)',
+  success: 'var(--color-success)',
+  error: 'var(--color-error)',
+  border: 'var(--surface-08)',
+  borderLight: 'var(--surface-06)',
+  pink: '#C08A5B',
+  onBrand: 'var(--color-on-brand)',
 };
 
 /** 预览窗口上限（秒） */
@@ -226,8 +227,8 @@ const Detail: React.FC = () => {
     : wallpaper?.type === 'video' ? C.pink : C.brandLight;
   const typeLabel = wallpaper?.type === 'image' ? '图片'
     : wallpaper?.type === 'video' ? '视频' : 'HTML';
-  const typeBg = wallpaper?.type === 'image' ? 'rgba(0,184,148,0.15)'
-    : wallpaper?.type === 'video' ? 'rgba(253,121,168,0.15)' : 'rgba(108,92,231,0.15)';
+  const typeBg = wallpaper?.type === 'image' ? 'rgba(79,157,126,0.14)'
+    : wallpaper?.type === 'video' ? 'rgba(192,138,91,0.14)' : 'var(--brand-a15)';
 
   const v = videoRef.current;
   const curTime = v ? Math.min(v.currentTime, previewDur) : 0;
@@ -246,7 +247,7 @@ const Detail: React.FC = () => {
         border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 14,
         background: C.card, color: C.text2, marginBottom: 20,
       }}>
-        <span style={{ fontSize: 18 }}>&larr;</span> 返回画廊
+        <span style={{ fontSize: 18 }}>&larr;</span> 返回壁纸库
       </button>
 
       <div style={{ display: 'flex', gap: 24 }}>
@@ -362,7 +363,7 @@ const Detail: React.FC = () => {
 
                     {/* 倒计时 */}
                     <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.45)' }}>
-                      预览 {countdown}s
+                      剩余 {countdown}s
                     </span>
 
                     {/* 音量 */}
@@ -442,11 +443,11 @@ const Detail: React.FC = () => {
               <div style={{
                 width: '100%', height: '100%', display: 'flex', flexDirection: 'column',
                 alignItems: 'center', justifyContent: 'center', gap: 10,
-                background: 'linear-gradient(135deg, rgba(108,92,231,0.12), rgba(162,155,254,0.06))',
+                background: 'linear-gradient(135deg, var(--brand-a12), var(--brand-a06))',
               }}>
                 <div style={{
                   width: 64, height: 64, borderRadius: 16,
-                  background: 'rgba(108,92,231,0.2)', display: 'flex',
+                  background: 'var(--brand-a20)', display: 'flex',
                   alignItems: 'center', justifyContent: 'center', fontSize: 28,
                 }}>&lt;/&gt;</div>
                 <span style={{ color: C.brandLight, fontSize: 15, fontWeight: 600 }}>HTML 动态壁纸</span>
@@ -468,7 +469,7 @@ const Detail: React.FC = () => {
             marginTop: 20, padding: '16px 20px', background: C.card, borderRadius: 12,
             border: `1px solid ${C.borderLight}`,
           }}>
-            <h2 style={{ fontSize: 22, fontWeight: 700, color: C.text, margin: '0 0 8px' }}>
+            <h2 style={{ fontSize: 22, fontWeight: 600, color: C.text, margin: '0 0 8px' }}>
               {wallpaper.name}
             </h2>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
@@ -491,7 +492,7 @@ const Detail: React.FC = () => {
                 {wallpaper.tags.map(tag => (
                   <span key={tag} style={{
                     padding: '3px 12px', borderRadius: 20, fontSize: 12,
-                    background: 'rgba(108,92,231,0.12)', color: C.brandLight,
+                    background: 'var(--brand-a12)', color: C.brandLight,
                   }}>{tag}</span>
                 ))}
               </div>
@@ -509,16 +510,16 @@ const Detail: React.FC = () => {
             <button onClick={handleApply} disabled={applying} style={{
               padding: '12px 20px', border: 'none', borderRadius: 10,
               cursor: applying ? 'not-allowed' : 'pointer',
-              background: isActive ? 'rgba(225,112,85,0.2)' : C.brand,
-              color: isActive ? C.error : '#fff', fontWeight: 600, fontSize: 15,
+              background: isActive ? 'rgba(196,105,90,0.2)' : C.brand,
+              color: isActive ? C.error : C.onBrand, fontWeight: 600, fontSize: 15,
               opacity: applying ? 0.5 : 1, transition: 'all 0.2s',
             }}>
               {applying ? '操作中...' : isActive ? '取消壁纸' : '应用壁纸'}
             </button>
             {wallpaper.isAIGenerated && (
               <button onClick={() => navigate(`/generate?refine=${wallpaper.id}&type=${wallpaper.type}`)} style={{
-                padding: '10px 20px', border: `1px solid rgba(108,92,231,0.4)`, borderRadius: 10,
-                cursor: 'pointer', background: 'rgba(108,92,231,0.1)', color: C.brandLight, fontWeight: 500, fontSize: 14,
+                padding: '10px 20px', border: `1px solid var(--brand-a40)`, borderRadius: 10,
+                cursor: 'pointer', background: 'var(--brand-a10)', color: C.brandLight, fontWeight: 500, fontSize: 14,
               }}>
                 优化此壁纸
               </button>
@@ -537,21 +538,11 @@ const Detail: React.FC = () => {
               打开文件所在目录
             </button>
             <button onClick={handleDelete} style={{
-              padding: '10px 20px', border: `1px solid rgba(225,112,85,0.3)`, borderRadius: 10,
+              padding: '10px 20px', border: `1px solid rgba(196,105,90,0.3)`, borderRadius: 10,
               cursor: 'pointer', background: 'transparent', color: C.error, fontWeight: 500, fontSize: 14,
             }}>
               删除壁纸
             </button>
-          </div>
-
-          {/* 推荐位（预留） */}
-          <div style={{
-            marginTop: 16, padding: 20, background: C.card, borderRadius: 12,
-            border: `1px solid ${C.borderLight}`, textAlign: 'center', color: C.text3, fontSize: 13,
-          }}>
-            <div style={{ fontSize: 24, opacity: 0.3, marginBottom: 8 }}>🎨</div>
-            <p style={{ margin: 0 }}>更多壁纸推荐</p>
-            <p style={{ margin: '4px 0 0', fontSize: 11, color: C.text3 }}>即将上线</p>
           </div>
         </div>
       </div>

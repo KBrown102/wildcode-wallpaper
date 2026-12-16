@@ -1,5 +1,5 @@
-import React, { useState, useCallback, useEffect } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import React, { useState, useCallback, useEffect, useMemo } from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { ConfigProvider, theme, message } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
 import { Sidebar } from './components/Layout/Sidebar';
@@ -10,6 +10,8 @@ import Generate from './pages/Generate';
 import Favorites from './pages/Favorites';
 import Settings from './pages/Settings';
 import Detail from './pages/Detail';
+import { useTheme, resolveAccent, THEMES } from './theme';
+import { onAccentText } from '../shared/theme';
 import './styles/global.css';
 
 // 消息提示需要在标题栏（36px）下方显示，避免被遮挡
@@ -17,6 +19,11 @@ message.config({ top: 44 });
 
 export default function App() {
   const [showCloseDialog, setShowCloseDialog] = useState(false);
+  const { themeId, accent, hydrate } = useTheme();
+
+  useEffect(() => {
+    hydrate();
+  }, [hydrate]);
 
   useEffect(() => {
     const handler = () => setShowCloseDialog(true);
@@ -29,27 +36,38 @@ export default function App() {
     await window.api.system.sendCloseResponse?.(action, remember);
   }, []);
 
+  // antd 的 token 跟着主题走，否则按钮、输入框还是旧牌子色
+  const antdConfig = useMemo(() => {
+    const primary = resolveAccent(themeId, accent);
+    const base = THEMES.find((t) => t.id === themeId)?.base ?? '#121316';
+    const panel = THEMES.find((t) => t.id === themeId)?.panel ?? '#17181C';
+    return {
+      algorithm: theme.darkAlgorithm,
+      token: {
+        colorPrimary: primary,
+        colorBgBase: base,
+        colorBgContainer: 'rgba(255, 255, 255, 0.05)',
+        colorBgElevated: panel,
+        colorBorder: 'rgba(255, 255, 255, 0.10)',
+        colorBorderSecondary: 'rgba(255, 255, 255, 0.07)',
+        // 主按钮上的字色跟着强调色明暗走，浅绿/砂色底上用白字会糊
+        colorTextLightSolid: onAccentText(primary),
+        borderRadius: 10,
+        fontFamily: "'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif",
+      },
+    };
+  }, [themeId, accent]);
+
   return (
-    <ConfigProvider
-      locale={zhCN}
-      theme={{
-        algorithm: theme.darkAlgorithm,
-        token: {
-          colorPrimary: '#6C5CE7',
-          colorBgBase: '#0F0F1A',
-          colorBgContainer: 'rgba(255, 255, 255, 0.06)',
-          borderRadius: 12,
-          fontFamily: "'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif",
-        },
-      }}
-    >
+    <ConfigProvider locale={zhCN} theme={antdConfig}>
       <div className="app-container">
         <TitleBar />
         <div className="app-body">
           <Sidebar />
           <main className="app-content">
             <Routes>
-              <Route path="/" element={<Gallery />} />
+              {/* 根路径没有对应菜单项，直接落到壁纸库，避免侧边栏无高亮 */}
+              <Route path="/" element={<Navigate to="/gallery" replace />} />
               <Route path="/gallery" element={<Gallery />} />
               <Route path="/generate" element={<Generate />} />
               <Route path="/favorites" element={<Favorites />} />

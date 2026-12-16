@@ -82,6 +82,29 @@ export type WallpaperStyle = 'fill' | 'fit' | 'stretch' | 'tile' | 'center';
 
 export type GenerationStatus = 'pending' | 'success' | 'failed';
 
+/** 应用设置，主进程持久化到 settings.json，渲染进程通过 IPC 读写 */
+export interface AppSettings {
+  // AI Provider 配置
+  aiProvider: 'openai' | 'anthropic' | 'custom';
+  aiApiKey: string;
+  aiBaseUrl: string;
+  aiModel: string;
+  // HTML 生成专用模型（走 /chat/completions，与生图模型分开）
+  aiHtmlModel: string;
+  aiHtmlBaseUrl: string;
+  aiHtmlApiKey: string;
+  // 应用偏好
+  autoStart: boolean;
+  language: 'zh' | 'en';
+  // 数据存储位置（留空则使用默认路径）
+  dataDir: string;
+  // 关闭窗口行为：ask=每次询问、tray=最小化到托盘、quit=直接退出
+  closeBehavior: 'ask' | 'tray' | 'quit';
+  // 外观：主题 id（graphite/deep/pine/clay/paper）与自定义强调色
+  theme: string;
+  accent: string;
+}
+
 export interface AIGeneration {
   id: string;
   type: 'image' | 'html';

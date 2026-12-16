@@ -11,6 +11,14 @@ data/
 # ---------- 个人环境配置 ----------
 .npmrc
 
+# ---------- 本机快捷脚本（含本机绝对路径，不进仓库） ----------
+start.bat
+dev.bat
+debug.bat
+release.bat
+cleanup.bat
+cleanup.ps1
+
 # ---------- 日志 ----------
 *.log
 npm-debug.log*

@@ -1,15 +1,9 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import {
-  LayoutGrid,
-  Sparkles,
-  Heart,
-  Settings,
-  Image,
-} from 'lucide-react';
+import { LayoutGrid, Sparkles, Heart, Settings, Layers } from 'lucide-react';
 
 const menuItems = [
-  { path: '/gallery', label: '画廊', icon: LayoutGrid },
+  { path: '/gallery', label: '壁纸库', icon: LayoutGrid },
   { path: '/generate', label: 'AI 生成', icon: Sparkles },
   { path: '/favorites', label: '收藏', icon: Heart },
   { path: '/settings', label: '设置', icon: Settings },
@@ -22,8 +16,13 @@ export const Sidebar: React.FC = () => {
   return (
     <aside className="sidebar">
       <div className="sidebar-logo">
-        <Image size={24} color="#6C5CE7" />
-        <span className="sidebar-logo-text">DeskCanvas</span>
+        <span className="sidebar-logo-mark">
+          <Layers size={15} strokeWidth={2} />
+        </span>
+        <div>
+          <div className="sidebar-logo-text">WildCode</div>
+          <div className="sidebar-logo-sub">桌面壁纸工具</div>
+        </div>
       </div>
       <nav className="sidebar-nav">
         {menuItems.map((item) => {
@@ -35,12 +34,13 @@ export const Sidebar: React.FC = () => {
               className={`sidebar-item ${isActive ? 'active' : ''}`}
               onClick={() => navigate(item.path)}
             >
-              <Icon size={18} />
+              <Icon size={17} strokeWidth={1.8} />
               <span>{item.label}</span>
             </button>
           );
         })}
       </nav>
+      <div className="sidebar-footer">v0.2.0</div>
     </aside>
   );
 };

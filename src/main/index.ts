@@ -6,6 +6,14 @@ import { getWallpaperManager } from './wallpaper/wallpaper-manager';
 import { initTray, destroyTray } from './services/tray-service';
 import { getSetting, setSetting } from './services/settings-service';
 import { getDataDir } from './config/data-dir';
+import { findTheme } from '../shared/theme';
+
+const APP_TITLE = 'WildCode 桌面壁纸工具';
+
+// 仅开发模式开调试端口，打包后不生效
+if (!app.isPackaged) {
+  app.commandLine.appendSwitch('remote-debugging-port', '9222');
+}
 
 // 禁用 GPU 加速以避免某些机器上的渲染问题（可选，按需开启）
 // app.disableHardwareAcceleration();
@@ -15,20 +23,23 @@ let forceQuit = false; // true 时真正退出，false 时关窗口只最小化�
 let dialogShowing = false; // 防止重复触发关闭弹窗
 
 function createWindow(): void {
+  // 启动底色跟用户选的主题走，否则选松林主题启动时先闪一下石墨色
+  const themeBase = findTheme(String(getSetting('theme') || '')).base;
+
   mainWindow = new BrowserWindow({
     width: 1200,
     height: 800,
     minWidth: 900,
     minHeight: 600,
-    title: 'DeskCanvas',
+    title: APP_TITLE,
     // 无边框窗口，自定义标题栏
     frame: false,
     // 窗口标题栏样式（Windows）
     titleBarStyle: 'hidden',
     // 窗口标题栏叠加层（Windows）
     titleBarOverlay: {
-      color: '#0F0F1A',
-      symbolColor: '#F0F0F5',
+      color: themeBase,
+      symbolColor: '#ECEDEF',
       height: 36,
     },
     webPreferences: {
@@ -39,7 +50,7 @@ function createWindow(): void {
       webSecurity: false, // 允许 <video>/<img> 直接加载 file:// 本地文件
     },
     // 背景色，避免加载时白屏
-    backgroundColor: '#0F0F1A',
+    backgroundColor: themeBase,
     show: false, // 先不显示，等 ready-to-show
   });
 
@@ -54,12 +65,19 @@ function createWindow(): void {
     return { action: 'deny' };
   });
 
-  // 加载页面
+  // 加载页面：开发模式优先连 Vite dev server（有热更新），连不上再退回本地构建产物
   const rendererPath = join(__dirname, '../renderer/index.html');
-  console.log('[Main] Loading renderer from:', rendererPath);
+  console.log('[Main] Loading renderer from:', process.env.VITE_DEV_SERVER_URL || rendererPath);
 
   if (process.env.VITE_DEV_SERVER_URL) {
     mainWindow.loadURL(process.env.VITE_DEV_SERVER_URL);
+  } else if (!app.isPackaged) {
+    mainWindow
+      .loadURL('http://localhost:5173')
+      .catch(() => {
+        console.warn('[Main] Dev server 未启动，回退到本地构建产物');
+        mainWindow?.loadFile(rendererPath);
+      });
   } else {
     mainWindow.loadFile(rendererPath);
   }
@@ -71,12 +89,12 @@ function createWindow(): void {
   mainWindow.webContents.on('did-fail-load', (_event, code, desc) => {
     console.error('[Main] Page load failed:', code, desc);
   });
-  mainWindow.webContents.on('crashed', () => {
-    console.error('[Main] Renderer crashed!');
+  mainWindow.webContents.on('render-process-gone', (_event, details) => {
+    console.error('[Main] Renderer gone:', details.reason);
   });
 
-  // 仅 debug 模式打开 DevTools（通过 DESKCANVAS_DEBUG 环境变量控制）
-  if (process.env.DESKCANVAS_DEBUG === '1') {
+  // 仅 debug 模式打开 DevTools（通过 WILDCODE_DEBUG 或旧的 DESKCANVAS_DEBUG 环境变量控制）
+  if (process.env.WILDCODE_DEBUG === '1' || process.env.DESKCANVAS_DEBUG === '1') {
     mainWindow.webContents.openDevTools();
   }
 

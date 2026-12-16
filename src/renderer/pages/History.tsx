@@ -9,34 +9,17 @@ import {
 } from '@ant-design/icons';
 import type { AIGeneration } from '../../shared/types';
 
-declare global {
-  interface Window {
-    api: {
-      ai: {
-        getHistory: (limit?: number) => Promise<AIGeneration[]>;
-      };
-      wallpaper: {
-        setImage: (id: string, style?: string) => Promise<{ success: boolean; error?: string }>;
-        setHTML: (id: string) => Promise<{ success: boolean; error?: string }>;
-      };
-      system: {
-        getFileAsDataURL: (filePath: string) => Promise<string | null>;
-      };
-    };
-  }
-}
-
 const C = {
-  card: 'rgba(255,255,255,0.06)',
-  text: '#F0F0F5',
-  text2: 'rgba(240,240,245,0.6)',
-  text3: 'rgba(240,240,245,0.35)',
-  brand: '#6C5CE7',
-  brandLight: '#A29BFE',
-  success: '#00B894',
-  error: '#E17055',
-  border: 'rgba(255,255,255,0.08)',
-  warning: '#FDCB6E',
+  card: 'var(--surface-06)',
+  text: 'var(--color-text-primary)',
+  text2: 'var(--color-text-secondary)',
+  text3: 'var(--color-text-tertiary)',
+  brand: 'var(--color-brand)',
+  brandLight: 'var(--color-brand-light)',
+  success: 'var(--color-success)',
+  error: 'var(--color-error)',
+  border: 'var(--surface-08)',
+  warning: 'var(--color-warning)',
 };
 
 const statusConfig = {
@@ -97,9 +80,7 @@ const History: React.FC = () => {
 
   return (
     <div style={{ padding: '24px 32px', maxWidth: 800 }}>
-      <h2 style={{ color: C.text, fontSize: 22, fontWeight: 600, margin: '0 0 24px',
-        background: 'linear-gradient(135deg, #F0F0F5, #FDCB6E)',
-        WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+      <h2 style={{ color: C.text, fontSize: 22, fontWeight: 600, margin: '0 0 24px' }}>
         生成历史
       </h2>
 
@@ -138,7 +119,7 @@ const History: React.FC = () => {
                     <Tag color={st.color} icon={st.icon} style={{ margin: 0, fontSize: 12 }}>
                       {st.label}
                     </Tag>
-                    <Tag style={{ margin: 0, fontSize: 11, background: 'rgba(255,255,255,0.06)',
+                    <Tag style={{ margin: 0, fontSize: 11, background: 'var(--surface-06)',
                       color: C.text2, border: 'none' }}>
                       {item.type === 'image' ? '图片' : 'HTML'}
                     </Tag>
@@ -164,8 +145,8 @@ const History: React.FC = () => {
                   <Button
                     size="small"
                     onClick={() => handleSetAsWallpaper(item)}
-                    style={{ background: 'rgba(108,92,231,0.2)', color: C.brandLight,
-                      border: '1px solid rgba(108,92,231,0.3)', flexShrink: 0 }}
+                    style={{ background: 'var(--brand-a20)', color: C.brandLight,
+                      border: '1px solid var(--brand-a30)', flexShrink: 0 }}
                   >
                     设为壁纸
                   </Button>

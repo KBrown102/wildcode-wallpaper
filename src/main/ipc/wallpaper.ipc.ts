@@ -112,7 +112,7 @@ export function registerWallpaperIpc(): void {
       // 重复导入检测
       const existing = await wallpaperRepo.findByFilePath(normalizedPath);
       if (existing) {
-        return { success: false, error: '该壁纸已在画廊中，无需重复导入' };
+        return { success: false, error: '该壁纸已在壁纸库中，无需重复导入' };
       }
 
       if (isHtml) {
@@ -213,7 +213,7 @@ export function registerWallpaperIpc(): void {
       // 重复导入检测
       const existing = await wallpaperRepo.findByFilePath(normalizedPath);
       if (existing) {
-        return { success: false, error: '该壁纸已在画廊中，无需重复导入' };
+        return { success: false, error: '该壁纸已在壁纸库中，无需重复导入' };
       }
 
       // 通过共享函数创建（自动建库 + 生成缩略图）
@@ -239,7 +239,7 @@ export function registerWallpaperIpc(): void {
       // 重复导入检测
       const existing = await wallpaperRepo.findByFilePath(normalizedPath);
       if (existing) {
-        return { success: false, error: '该壁纸已在画廊中，无需重复导入' };
+        return { success: false, error: '该壁纸已在壁纸库中，无需重复导入' };
       }
 
       // 验证格式（不拷贝）

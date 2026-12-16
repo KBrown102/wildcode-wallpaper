@@ -17,44 +17,16 @@ import type { ImageGenParams, HTMLGenParams, AIGeneration } from '../../shared/t
 
 const { TextArea } = Input;
 
-declare global {
-  interface Window {
-    api: {
-      ai: {
-        generateImage: (params: ImageGenParams) => Promise<{ success: boolean; generation?: any; error?: string }>;
-        generateHTML: (params: HTMLGenParams) => Promise<{ success: boolean; generation?: any; error?: string }>;
-        getProviders: () => Promise<any[]>;
-        getHistory: (limit?: number) => Promise<AIGeneration[]>;
-        deleteHistory: (id: string) => Promise<{ success: boolean; error?: string }>;
-      };
-      wallpaper: {
-        setImage: (id: string, style?: string) => Promise<{ success: boolean; error?: string }>;
-        setHTML: (id: string) => Promise<{ success: boolean; error?: string }>;
-      };
-      library: {
-        list: (filter?: any) => Promise<any[]>;
-      };
-      settings: {
-        getAll: () => Promise<any>;
-        set: (key: string, value: unknown) => Promise<{ success: boolean }>;
-      };
-      system: {
-        getFileAsDataURL: (filePath: string) => Promise<string | null>;
-      };
-    };
-  }
-}
-
 const C = {
-  text: '#F0F0F5',
-  text2: 'rgba(240,240,245,0.6)',
-  text3: 'rgba(240,240,245,0.35)',
-  card: 'rgba(255,255,255,0.06)',
-  border: 'rgba(255,255,255,0.08)',
-  brand: '#6C5CE7',
-  brandLight: '#A29BFE',
-  success: '#00B894',
-  error: '#E17055',
+  text: 'var(--color-text-primary)',
+  text2: 'var(--color-text-secondary)',
+  text3: 'var(--color-text-tertiary)',
+  card: 'var(--surface-06)',
+  border: 'var(--surface-08)',
+  brand: 'var(--color-brand)',
+  brandLight: 'var(--color-brand-light)',
+  success: 'var(--color-success)',
+  error: 'var(--color-error)',
 };
 
 const imageSizes = [
@@ -78,18 +50,18 @@ const htmlPresets = [
 
 const presetBtnStyle: React.CSSProperties = {
   padding: '3px 10px', border: `1px solid ${C.border}`, borderRadius: 6,
-  background: 'rgba(255,255,255,0.03)', color: C.text2,
+  background: 'var(--surface-03)', color: C.text2,
   cursor: 'pointer', fontSize: 12, transition: 'all 0.2s',
 };
 
 const configCardStyle: React.CSSProperties = {
-  background: 'rgba(108,92,231,0.06)', borderColor: 'rgba(108,92,231,0.15)',
+  background: 'var(--brand-a06)', borderColor: 'var(--brand-a15)',
   marginBottom: 16,
 };
 
 const labelStyle: React.CSSProperties = { color: C.text3, fontSize: 11, marginBottom: 4 };
 
-const inputStyle: React.CSSProperties = { background: 'rgba(255,255,255,0.04)', color: C.text };
+const inputStyle: React.CSSProperties = { background: 'var(--surface-04)', color: C.text };
 
 const Generate: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -308,7 +280,7 @@ const Generate: React.FC = () => {
   return (
     <div style={{ padding: '24px 32px', maxWidth: 720 }}>
       <h2 style={{ color: C.text, fontSize: 22, fontWeight: 600, margin: '0 0 24px',
-        background: 'linear-gradient(135deg, #F0F0F5, #6C5CE7)',
+        background: 'linear-gradient(135deg, var(--color-text-primary), var(--color-brand))',
         WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
         AI 生成
       </h2>
@@ -317,7 +289,7 @@ const Generate: React.FC = () => {
       {refineMode && (
         <div style={{
           padding: '12px 16px', marginBottom: 16, borderRadius: 10,
-          background: 'rgba(108,92,231,0.12)', border: '1px solid rgba(108,92,231,0.3)',
+          background: 'var(--brand-a12)', border: '1px solid var(--brand-a30)',
           display: 'flex', alignItems: 'center', gap: 10,
         }}>
           <EditOutlined style={{ color: C.brandLight, fontSize: 16 }} />
@@ -423,7 +395,7 @@ const Generate: React.FC = () => {
                   <div style={{ marginBottom: 16 }}>
                     <div style={{ color: C.text2, fontSize: 13, marginBottom: 8 }}>图片尺寸</div>
                     <Select value={imageSize} onChange={setImageSize} options={imageSizes}
-                      style={{ width: '100%', background: 'rgba(255,255,255,0.04)', color: C.text }} />
+                      style={{ width: '100%', background: 'var(--surface-04)', color: C.text }} />
                   </div>
                   <Button type="primary" onClick={handleGenerateImage} loading={generating}
                     icon={<ThunderboltOutlined />} block
@@ -520,7 +492,7 @@ const Generate: React.FC = () => {
                         padding: '8px 12px', borderRadius: 6, maxHeight: 80, overflow: 'hidden',
                         background: 'rgba(0,0,0,0.3)', color: C.text3, fontSize: 11,
                         fontFamily: 'monospace', lineHeight: 1.4,
-                        border: '1px solid rgba(255,255,255,0.05)',
+                        border: '1px solid var(--surface-05)',
                       }}>
                         {existingCode.slice(0, 200)}{existingCode.length > 200 ? '...' : ''}
                       </div>
@@ -590,13 +562,13 @@ const Generate: React.FC = () => {
                   background: C.card, border: `1px solid ${C.border}`,
                   transition: 'background 0.2s',
                 }}
-                  onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.08)'; }}
+                  onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'var(--surface-08)'; }}
                   onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = C.card as string; }}
                 >
                   {/* 类型标签 */}
                   <span style={{
                     fontSize: 10, padding: '2px 6px', borderRadius: 4, fontWeight: 600,
-                    background: record.type === 'image' ? 'rgba(0,184,148,0.15)' : 'rgba(108,92,231,0.15)',
+                    background: record.type === 'image' ? 'rgba(79,157,126,0.14)' : 'var(--brand-a15)',
                     color: record.type === 'image' ? C.success : C.brandLight,
                   }}>
                     {record.type === 'image' ? '图片' : 'HTML'}

@@ -1,38 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import type { Wallpaper } from '../../shared/types';
 
-declare global {
-  interface Window {
-    api: {
-      wallpaper: {
-        setImage: (id: string, style?: string) => Promise<{ success: boolean; error?: string }>;
-        setHTML: (id: string) => Promise<{ success: boolean; error?: string }>;
-        getCurrentId: () => Promise<string | null>;
-        cancel: () => Promise<{ success: boolean; error?: string }>;
-      };
-      library: {
-        list: (filter?: any) => Promise<Wallpaper[]>;
-        remove: (id: string) => Promise<void>;
-        toggleFavorite: (id: string) => Promise<{ isFavorite: boolean }>;
-      };
-      system: {
-        getFileAsDataURL: (filePath: string) => Promise<string | null>;
-      };
-    };
-  }
-}
-
 const C = {
-  card: 'rgba(255,255,255,0.06)',
-  text: '#F0F0F5',
-  text2: 'rgba(240,240,245,0.6)',
-  text3: 'rgba(240,240,245,0.35)',
-  brand: '#6C5CE7',
-  brandLight: '#A29BFE',
-  success: '#00B894',
-  error: '#E17055',
-  border: 'rgba(255,255,255,0.08)',
-  borderLight: 'rgba(255,255,255,0.06)',
+  card: 'var(--surface-06)',
+  text: 'var(--color-text-primary)',
+  text2: 'var(--color-text-secondary)',
+  text3: 'var(--color-text-tertiary)',
+  brand: 'var(--color-brand)',
+  brandLight: 'var(--color-brand-light)',
+  success: 'var(--color-success)',
+  error: 'var(--color-error)',
+  border: 'var(--surface-08)',
+  borderLight: 'var(--surface-06)',
+  onBrand: 'var(--color-on-brand)',
 };
 
 const Favorites: React.FC = () => {
@@ -121,12 +101,11 @@ const Favorites: React.FC = () => {
   return (
     <div style={{ padding: 24, maxWidth: 1200 }}>
       <div style={{ marginBottom: 32 }}>
-        <h1 style={{ fontSize: 28, fontWeight: 700, color: C.text, marginBottom: 8,
-          background: 'linear-gradient(135deg, #F0F0F5, #E17055)',
-          WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+        <h1 style={{ fontSize: 26, fontWeight: 600, color: C.text, marginBottom: 8,
+          letterSpacing: '-0.2px' }}>
           收藏
         </h1>
-        <p style={{ color: C.text2, fontSize: 14, margin: 0 }}>你收藏的壁纸</p>
+        <p style={{ color: C.text2, fontSize: 13.5, margin: 0 }}>标了星标的壁纸都在这</p>
       </div>
 
       {loading ? (
@@ -135,7 +114,7 @@ const Favorites: React.FC = () => {
         <div style={{ textAlign: 'center', padding: 80, color: C.text2 }}>
           <div style={{ fontSize: 48, marginBottom: 12, opacity: 0.35 }}>♡</div>
           <h3 style={{ color: C.text, fontSize: 18, marginBottom: 8 }}>暂无收藏</h3>
-          <p style={{ margin: 0 }}>在画廊中点击 ♡ 即可收藏壁纸</p>
+          <p style={{ margin: 0 }}>在壁纸库中点击 ♡ 即可收藏壁纸</p>
         </div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 16 }}>
@@ -153,7 +132,7 @@ const Favorites: React.FC = () => {
                   onDoubleClick={() => handleApply(wp)}>
                   {isActive && (
                     <div style={{ position: 'absolute', top: 8, right: 8, padding: '3px 10px',
-                      background: C.brand, borderRadius: 20, fontSize: 11, color: '#fff',
+                      background: C.brand, borderRadius: 20, fontSize: 11, color: C.onBrand,
                       fontWeight: 600, zIndex: 2 }}>使用中</div>
                   )}
                   {thumbUrls[wp.id] ? (
@@ -163,9 +142,9 @@ const Favorites: React.FC = () => {
                   ) : wp.type === 'html' ? (
                     <div style={{ width: '100%', height: '100%', display: 'flex',
                       alignItems: 'center', justifyContent: 'center',
-                      background: 'linear-gradient(135deg, #1a1a2e, #16213e)' }}>
-                      <span style={{ padding: '6px 14px', background: 'rgba(108,92,231,0.3)',
-                        border: '1px solid rgba(108,92,231,0.5)', borderRadius: 6,
+                      background: 'var(--surface-04)' }}>
+                      <span style={{ padding: '6px 14px', background: 'var(--brand-a30)',
+                        border: '1px solid var(--brand-a50)', borderRadius: 6,
                         color: C.brandLight, fontSize: 13, fontWeight: 600, letterSpacing: 1 }}>HTML</span>
                     </div>
                   ) : (
@@ -182,7 +161,7 @@ const Favorites: React.FC = () => {
                     title={wp.name}>{wp.name}</div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
                     <span style={{ fontSize: 11, padding: '2px 8px', borderRadius: 4,
-                      background: wp.type === 'image' ? 'rgba(0,184,148,0.15)' : 'rgba(108,92,231,0.15)',
+                      background: wp.type === 'image' ? 'rgba(79,157,126,0.14)' : 'var(--brand-a15)',
                       color: wp.type === 'image' ? C.success : C.brandLight }}>
                       {wp.type === 'image' ? '图片' : 'HTML'}
                     </span>
@@ -191,7 +170,7 @@ const Favorites: React.FC = () => {
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4,
-                  padding: '6px 12px 10px', borderTop: `1px solid rgba(255,255,255,0.04)` }}>
+                  padding: '6px 12px 10px', borderTop: `1px solid var(--surface-04)` }}>
                   <button onClick={() => handleUnfavorite(wp.id)} title="取消收藏" style={{
                     padding: '6px 8px', border: 'none', borderRadius: 6, background: 'transparent',
                     color: C.error, cursor: 'pointer', fontSize: 14,
@@ -199,8 +178,8 @@ const Favorites: React.FC = () => {
                   <button onClick={() => handleApply(wp)} disabled={isApplying} style={{
                     flex: 1, padding: '6px 12px', border: 'none', borderRadius: 6,
                     background: isActive
-                      ? 'rgba(225,112,85,0.2)'
-                      : isApplying ? 'rgba(108,92,231,0.1)' : 'rgba(108,92,231,0.2)',
+                      ? 'rgba(196,105,90,0.2)'
+                      : isApplying ? 'var(--brand-a10)' : 'var(--brand-a20)',
                     color: isActive ? C.error : C.brandLight,
                     cursor: isApplying ? 'not-allowed' : 'pointer',
                     opacity: isApplying ? 0.5 : 1, fontWeight: 500, fontSize: 12,

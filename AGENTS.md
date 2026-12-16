@@ -1,11 +1,11 @@
-# DeskCanvas — 开发手册
+# WildCode 桌面壁纸工具 — 开发手册
 
 > 最后更新：2026-09-05
 > 本文件是项目最高优先级的开发规范，所有开发行为必须遵守。
 
 ## 项目概述
 
-DeskCanvas 是一个基于 Electron 的 Windows 桌面壁纸创作工具，支持图片和 HTML 动态壁纸，集成 AI 生成能力。
+WildCode 桌面壁纸工具是一个基于 Electron 的 Windows 桌面壁纸创作工具，支持图片和 HTML 动态壁纸，集成 AI 生成能力。
 
 **技术栈**：Electron 31+ / React 18 + TypeScript / Ant Design 5 / sql.js + better-sqlite3 / koffi（Win32 FFI）/ Vite
 
@@ -48,7 +48,7 @@ DeskCanvas 是一个基于 Electron 的 Windows 桌面壁纸创作工具，支�
 
 ### 5. 性能规则
 
-- **缩略图懒加载**：画廊页面使用虚拟滚动或懒加载，不一次性渲染所有缩略图
+- **缩略图懒加载**：壁纸库页面使用虚拟滚动或懒加载，不一次性渲染所有缩略图
 - **AI 调用超时**：所有 AI API 调用设置 60 秒超时，超时后提示用户重试
 - **数据库操作**：批量操作使用事务，避免逐条插入
 - **BrowserWindow 复用**：HTML 壁纸切换时复用同一个窗口实例，不反复创建销毁

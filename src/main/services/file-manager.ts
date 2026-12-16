@@ -169,17 +169,6 @@ export class FileManager {
   }
 
   /**
-   * 生成 HTML 壁纸的缩略图（截图）
-   * 注意：这个需要在主进程中通过 BrowserWindow 截图实现
-   * 这里返回 null，实际截图由 WallpaperManager 处理
-   */
-  async generateHTMLThumbnail(htmlPath: string): Promise<string | null> {
-    // TODO: 实现 HTML 截图
-    // 需要创建一个离屏 BrowserWindow，加载 HTML，然后截图
-    return null;
-  }
-
-  /**
    * 删除壁纸文件（仅删除工具目录内的文件，即 AI 生成的壁纸）
    * 用户导入的壁纸只存路径引用，不删除源文件
    * @param filePath 壁纸文件或目录路径

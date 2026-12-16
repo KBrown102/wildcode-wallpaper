@@ -1,4 +1,5 @@
 import { Tray, Menu, nativeImage, app } from 'electron';
+import type { NativeImage } from 'electron';
 import * as path from 'path';
 import * as fs from 'fs';
 
@@ -6,6 +7,8 @@ import * as fs from 'fs';
  * 系统托盘服务
  * 提供托盘图标、右键菜单、双击显示窗口
  */
+
+const APP_TITLE = 'WildCode 桌面壁纸工具';
 
 let tray: Tray | null = null;
 
@@ -21,7 +24,7 @@ export function initTray(onShowWindow: () => void, onQuit: () => void): void {
   const icon = createTrayIcon(iconPath);
 
   tray = new Tray(icon);
-  tray.setToolTip('DeskCanvas - AI 壁纸工具');
+  tray.setToolTip(APP_TITLE);
 
   // 双击托盘图标显示主窗口
   tray.on('double-click', () => {
@@ -36,7 +39,7 @@ export function initTray(onShowWindow: () => void, onQuit: () => void): void {
     },
     { type: 'separator' },
     {
-      label: '退出 DeskCanvas',
+      label: `退出 ${APP_TITLE}`,
       click: () => onQuit(),
     },
   ]);
@@ -76,7 +79,7 @@ function getTrayIconPath(): string {
 /**
  * 创建托盘图标（缩放到 16x16）
  */
-function createTrayIcon(iconPath: string): nativeImage {
+function createTrayIcon(iconPath: string): NativeImage {
   if (!iconPath) {
     // 无图标文件，创建一个 16x16 紫色方块作为占位
     return nativeImage.createEmpty();

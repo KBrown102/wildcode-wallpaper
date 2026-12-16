@@ -2,13 +2,13 @@ import React, { useState, useEffect } from 'react';
 
 const C = {
   bg: 'rgba(0,0,0,0.55)',
-  card: 'rgba(28,28,50,0.96)',
-  border: 'rgba(255,255,255,0.1)',
-  text: '#F0F0F5',
-  text2: 'rgba(240,240,245,0.6)',
-  brand: '#6C5CE7',
-  brandLight: '#A29BFE',
-  danger: '#E17055',
+  card: 'var(--color-bg-panel)',
+  border: 'var(--surface-10)',
+  text: 'var(--color-text-primary)',
+  text2: 'var(--color-text-secondary)',
+  brand: 'var(--color-brand)',
+  brandLight: 'var(--color-brand-light)',
+  danger: 'var(--color-error)',
 };
 
 interface CloseDialogProps {
@@ -52,7 +52,7 @@ const CloseDialog: React.FC<CloseDialogProps> = ({ open, onResponse }) => {
         boxShadow: '0 20px 60px rgba(0,0,0,0.5)',
       }}>
         <div style={{ color: C.text, fontSize: 16, fontWeight: 600, marginBottom: 8 }}>
-          关闭 DeskCanvas
+          关闭 WildCode 桌面壁纸工具
         </div>
         <div style={{ color: C.text2, fontSize: 13, marginBottom: 22, lineHeight: 1.5 }}>
           关闭窗口后，壁纸将继续在桌面显示。
@@ -61,25 +61,25 @@ const CloseDialog: React.FC<CloseDialogProps> = ({ open, onResponse }) => {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <button
             onClick={() => onResponse('tray', remember)}
-            style={{ ...btnBase, background: 'rgba(108,92,231,0.2)', color: C.brandLight }}
-            onMouseEnter={e => (e.currentTarget.style.background = 'rgba(108,92,231,0.35)')}
-            onMouseLeave={e => (e.currentTarget.style.background = 'rgba(108,92,231,0.2)')}
+            style={{ ...btnBase, background: 'var(--brand-a20)', color: C.brandLight }}
+            onMouseEnter={e => (e.currentTarget.style.background = 'var(--brand-a35)')}
+            onMouseLeave={e => (e.currentTarget.style.background = 'var(--brand-a20)')}
           >
             最小化到托盘
           </button>
           <button
             onClick={() => onResponse('quit', remember)}
-            style={{ ...btnBase, background: 'rgba(225,112,85,0.15)', color: C.danger }}
-            onMouseEnter={e => (e.currentTarget.style.background = 'rgba(225,112,85,0.3)')}
-            onMouseLeave={e => (e.currentTarget.style.background = 'rgba(225,112,85,0.15)')}
+            style={{ ...btnBase, background: 'rgba(196,105,90,0.14)', color: C.danger }}
+            onMouseEnter={e => (e.currentTarget.style.background = 'rgba(196,105,90,0.3)')}
+            onMouseLeave={e => (e.currentTarget.style.background = 'rgba(196,105,90,0.14)')}
           >
             退出程序
           </button>
           <button
             onClick={() => onResponse('cancel', false)}
-            style={{ ...btnBase, background: 'rgba(255,255,255,0.05)', color: C.text2 }}
-            onMouseEnter={e => (e.currentTarget.style.background = 'rgba(255,255,255,0.1)')}
-            onMouseLeave={e => (e.currentTarget.style.background = 'rgba(255,255,255,0.05)')}
+            style={{ ...btnBase, background: 'var(--surface-05)', color: C.text2 }}
+            onMouseEnter={e => (e.currentTarget.style.background = 'var(--surface-10)')}
+            onMouseLeave={e => (e.currentTarget.style.background = 'var(--surface-05)')}
           >
             取消
           </button>

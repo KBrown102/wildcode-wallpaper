@@ -1,6 +1,6 @@
 {
-  "appId": "com.deskcanvas.app",
-  "productName": "DeskCanvas",
+  "appId": "com.wildcode.wallpaper",
+  "productName": "WildCode桌面壁纸工具",
   "directories": {
     "output": "release"
   },
@@ -21,17 +21,18 @@
         "arch": ["x64"]
       }
     ],
-    "icon": "build/icon.png",
-    "artifactName": "${productName}-${version}-${arch}.${ext}"
+    "icon": "build/icon.ico",
+    "executableName": "WildCodeWallpaper",
+    "artifactName": "WildCode-Wallpaper-${version}-${arch}.${ext}"
   },
   "nsis": {
     "oneClick": false,
     "allowToChangeInstallationDirectory": true,
     "createDesktopShortcut": true,
     "createStartMenuShortcut": true,
-    "shortcutName": "DeskCanvas"
+    "shortcutName": "WildCode 桌面壁纸工具"
   },
   "portable": {
-    "artifactName": "${productName}-${version}-portable.exe"
+    "artifactName": "WildCode-Wallpaper-${version}-portable.exe"
   }
 }

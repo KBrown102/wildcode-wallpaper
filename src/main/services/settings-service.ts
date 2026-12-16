@@ -1,31 +1,13 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { app } from 'electron';
+import type { AppSettings } from '../../shared/types';
 
 /**
  * 应用设置服务
  * 使用 JSON 文件持久化，存储在 AppData 固定位置
  * （settings 文件必须在 dataDir 确定之前就可读，所以放在固定位置）
  */
-
-interface AppSettings {
-  // AI Provider 配置
-  aiProvider: 'openai' | 'anthropic' | 'custom';
-  aiApiKey: string;
-  aiBaseUrl: string;
-  aiModel: string;
-  // HTML 生成专用模型（走 /chat/completions，与生图模型分开）
-  aiHtmlModel: string;
-  aiHtmlBaseUrl: string;
-  aiHtmlApiKey: string;
-  // 应用偏好
-  autoStart: boolean;
-  language: 'zh' | 'en';
-  // 数据存储位置（留空则使用默认路径）
-  dataDir: string;
-  // 关闭窗口行为：ask=每次询问、tray=最小化到托盘、quit=直接退出
-  closeBehavior: 'ask' | 'tray' | 'quit';
-}
 
 const DEFAULT_SETTINGS: AppSettings = {
   aiProvider: 'openai',
@@ -39,6 +21,8 @@ const DEFAULT_SETTINGS: AppSettings = {
   language: 'zh',
   dataDir: '',
   closeBehavior: 'ask',
+  theme: 'graphite',
+  accent: '',
 };
 
 const SETTINGS_FILE = 'settings.json';

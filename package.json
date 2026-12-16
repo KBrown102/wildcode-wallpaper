@@ -1,20 +1,24 @@
 {
-  "name": "deskcanvas",
-  "version": "0.1.0",
-  "description": "AI-powered desktop wallpaper creator - generate and set image/HTML wallpapers",
+  "name": "wildcode-wallpaper",
+  "version": "0.2.0",
+  "description": "WildCode 桌面壁纸工具 - 用 AI 生成图片、HTML、视频壁纸并一键套用到桌面",
   "main": "dist/main/index.js",
   "scripts": {
     "dev": "vite",
     "build": "vite build && electron-builder --win",
-    "build:main": "tsc -p tsconfig.main.json",
     "build:renderer": "vite build",
-    "typecheck": "tsc --noEmit",
-    "postinstall": "electron-rebuild -f -w better-sqlite3"
+    "typecheck": "tsc -p tsconfig.main.json --noEmit && tsc -p tsconfig.renderer.json --noEmit"
   },
-  "author": "DeskCanvas",
+  "keywords": [
+    "electron",
+    "wallpaper",
+    "ai",
+    "desktop",
+    "html-wallpaper"
+  ],
+  "author": "WildCode",
   "license": "MIT",
   "devDependencies": {
-    "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^20.14.0",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
@@ -22,17 +26,15 @@
     "@vitejs/plugin-react": "^4.3.1",
     "electron": "^31.7.7",
     "electron-builder": "^25.1.8",
-    "electron-rebuild": "^3.2.9",
     "typescript": "^5.5.4",
     "vite": "^5.4.0",
     "vite-plugin-electron": "^0.28.8",
     "vite-plugin-electron-renderer": "^0.14.5"
   },
   "dependencies": {
+    "@ant-design/icons": "^5.6.1",
     "@ffmpeg-installer/ffmpeg": "^1.1.0",
     "antd": "^5.20.0",
-    "better-sqlite3": "^11.1.2",
-    "electron-store": "^10.0.0",
     "koffi": "^3.1.0",
     "lucide-react": "^0.427.0",
     "react": "^18.3.1",
@@ -41,7 +43,6 @@
     "sharp": "^0.33.4",
     "sql.js": "^1.14.1",
     "uuid": "^10.0.0",
-    "wallpaper": "^7.3.1",
     "zustand": "^4.5.4"
   }
 }

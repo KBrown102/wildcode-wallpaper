@@ -1,6 +1,6 @@
-# DeskCanvas — 技术架构
+# WildCode 桌面壁纸工具 — 技术架构
 
-> 最后更新：2026-09-05
+> 最后更新：2026-12-16
 
 ## 整体架构
 
@@ -8,7 +8,7 @@
 ┌──────────────────────────────────────────────────────────────┐
 │                    Electron Renderer Process                  │
 │  ┌──────────┐  ──────────┐  ┌──────────┐  ┌──────────────┐ │
-│  │ 壁纸画廊  │  │ AI 生成  │  │ 我的壁纸  │  │   设置页面   │ │
+│  │ 壁纸库    │  │ AI 生成  │  │ 收藏     │  │   设置页面   │ │
 │  └────┬─────┘  └────┬─────┘  └────┬─────┘  └──────┬───────┘ │
 │       ──────────────┴─────────────────────────────┘         │
 │                         IPC (contextBridge)                    │
@@ -69,10 +69,12 @@
 WallpaperManager (总控)
 ├── ImageWallpaper (图片壁纸)
 │   └── SystemParametersInfoW + 注册表样式控制
-└── HTMLWallpaper (HTML 动态壁纸)
-    ├── WorkerW 查找与注入
-    ├── BrowserWindow 管理（透明无边框）
-    └── 心跳检测与恢复机制
+├── HTMLWallpaper (HTML 动态壁纸)
+│   ├── WorkerW 查找与注入
+│   ├── BrowserWindow 管理（透明无边框）
+│   └── 心跳检测与恢复机制
+└── VideoWallpaper (视频壁纸)
+    └── 临时 HTML 包一层 <video loop> ，复用 WorkerW 注入通道
 ```
 
 ### AI Service
@@ -139,21 +141,43 @@ FileManager
             → FileManager 生成缩略图
               → Database 写入壁纸记录 + 生成记录
                 → 返回结果（图片路径 + 缩略图）
-                  → Renderer 跳转到画廊展示
+                  → Renderer 跳转到壁纸库展示
 ```
 
 ## 技术依赖
 
 | 依赖 | 用途 | 版本要求 |
 |------|------|---------|
-| electron | 应用框架 | ^31.0.0 |
-| react + react-dom | UI 框架 | ^18.3.0 |
-| typescript | 类型系统 | ^5.5.0 |
+| electron | 应用框架 | ^31.7.7 |
+| react + react-dom | UI 框架 | ^18.3.1 |
+| typescript | 类型系统 | ^5.5.4 |
 | vite | 构建工具 | ^5.4.0 |
-| antd | UI 组件库 | ^5.20.0 |
-| zustand | 状态管理 | ^4.5.0 |
-| better-sqlite3 | 本地数据库（保留依赖，当前未使用） | ^11.0.0 |
-| koffi | Win32 API 调用（FFI） | ^3.1.0 |
-| sharp | 图片处理 | ^0.33.0 |
-| sql.js | 数据库（WASM 实现） | ^1.14.0 |
-| electron-builder | 打包分发 | ^25.0.0 |
+| antd + @ant-design/icons | UI 组件库与图标 | ^5.20.0 / ^5.6.1 |
+| lucide-react | 侧边栏与标题栏线性图标 | ^0.427.0 |
+| zustand | 主题状态（轻量，只存 themeId/accent） | ^4.5.4 |
+| koffi | Win32 API 调用（FFI，无需编译） | ^3.1.0 |
+| sharp | 图片缩放与缩略图 | ^0.33.4 |
+| sql.js | 数据库（WASM 实现） | ^1.14.1 |
+| @ffmpeg-installer/ffmpeg | 视频抽帧生成缩略图 | ^1.1.0 |
+| uuid | 主键生成 | ^10.0.0 |
+| electron-builder | 打包分发 | ^25.1.8 |
+
+## 主题模块
+
+主题要跨进程共享：主进程创建窗口时得知道底色，渲染进程要写 CSS 变量。
+
+```
+src/shared/theme.ts          主题表、resolveAccent()、onAccentText()、isValidHex()
+src/renderer/theme.ts        applyTheme() 写 CSS 变量 + zustand store（themeId/accent/hydrated）
+src/renderer/styles/global.css  :root 变量与所有组件样式
+```
+
+`applyTheme()` 覆盖 `document.documentElement` 上的 `--color-bg-base`、`--color-bg-panel`、`--color-brand`、`--color-brand-light`、`--accent-rgb`、`--color-on-brand`，其余强调色梯度（`--brand-a06` 到 `--brand-a50`）由 `--accent-rgb` 在 CSS 里推导。换肤只改变量，React 组件不重渲染。
+
+appId、窗口底色、antd token 三处都要跟着主题走：窗口底色取 `findTheme(getSetting('theme')).base`，antd 的 `colorPrimary` 取 `resolveAccent()`，主按钮字色取 `onAccentText()`。
+
+## 类型约定
+
+`window.api` 的类型只在 `src/renderer/api.d.ts` 声明一次（`AppApi` 接口 + `declare global`）。各页面不要再写 `declare global interface Window`，重复声明会触发 TS2717 合并冲突。
+
+`AppSettings` 定义在 `src/shared/types.ts`，主进程的 settings-service 用 `import type` 引用并 re-export，渲染进程直接引用 shared 里的定义。

@@ -5,10 +5,12 @@ import { app } from 'electron';
 /**
  * 数据目录配置
  * - 开发模式（未打包）：项目根目录下的 data/ 文件夹
- * - 生产模式（打包后）：用户目录下的 DeskCanvas/ 文件夹
- * - 用户可在设置中自定义，自定义路径存储在 AppData/settings.json 的 dataDir 字段
+ * - 生产模式（打包后）：用户目录下的 WildCodeWallpaper/，
+ *   早期版本用的是 DeskCanvas/，检测到旧目录则继续用它，避免老用户数据"丢失"
+ * - 用户可在设置中自定义，自定义路径存储在 AppData/deskcanvas/settings.json 的 dataDir 字段
  */
 
+// 目录名保持 deskcanvas 不变：改名后若换路径，用户已存的 API Key 与配置会读不到
 const SETTINGS_PATH = path.join(app.getPath('appData'), 'deskcanvas', 'settings.json');
 
 function getDefaultDataDir(): string {
@@ -17,8 +19,13 @@ function getDefaultDataDir(): string {
     const projectRoot = path.resolve(app.getAppPath(), '..', '..');
     return path.join(projectRoot, 'data');
   }
-  // 生产模式：用户目录下的 DeskCanvas/
-  return path.join(app.getPath('home'), 'DeskCanvas');
+  // 生产模式：新目录优先，旧版本目录存在且新目录还没建时继续用旧的
+  const newDir = path.join(app.getPath('home'), 'WildCodeWallpaper');
+  const legacyDir = path.join(app.getPath('home'), 'DeskCanvas');
+  if (fs.existsSync(legacyDir) && !fs.existsSync(newDir)) {
+    return legacyDir;
+  }
+  return newDir;
 }
 
 function readCustomDataDir(): string | null {

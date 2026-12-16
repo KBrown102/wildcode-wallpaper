@@ -2,56 +2,21 @@ import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { Wallpaper } from '../../shared/types';
 
-declare global {
-  interface Window {
-    api: {
-      wallpaper: {
-        setImage: (id: string, style?: string) => Promise<{ success: boolean; error?: string }>;
-        setHTML: (id: string) => Promise<{ success: boolean; error?: string }>;
-        setVideo: (id: string) => Promise<{ success: boolean; error?: string }>;
-        reset: () => Promise<void>;
-        getCurrent: () => Promise<Wallpaper | null>;
-        getCurrentId: () => Promise<string | null>;
-        getFileUrl: (id: string) => Promise<string | null>;
-        cancel: () => Promise<{ success: boolean; error?: string }>;
-      };
-      library: {
-        list: (filter?: any) => Promise<Wallpaper[]>;
-        add: (filePath: string) => Promise<any>;
-        remove: (id: string) => Promise<{ success: boolean; error?: string }>;
-        update: (id: string, data: Partial<Wallpaper>) => Promise<Wallpaper>;
-        toggleFavorite: (id: string) => Promise<{ isFavorite: boolean }>;
-        importHTML: (path: string) => Promise<any>;
-        importVideo: (path: string) => Promise<any>;
-      };
-      system: {
-        getScreenInfo: () => Promise<{ width: number; height: number; scale: number }>;
-        selectFile: (options?: any) => Promise<string | null>;
-        selectDirectory: () => Promise<string | null>;
-        getFileAsDataURL: (filePath: string) => Promise<string | null>;
-        showInFolder: (filePath: string) => Promise<{ success: boolean; error?: string }>;
-        minimize: () => void;
-        maximize: () => void;
-        close: () => void;
-      };
-    };
-  }
-}
-
 // 颜色常量
 const C = {
-  bg: '#0F0F1A',
-  card: 'rgba(255,255,255,0.06)',
-  cardHover: 'rgba(255,255,255,0.10)',
-  text: '#F0F0F5',
-  text2: 'rgba(240,240,245,0.6)',
-  text3: 'rgba(240,240,245,0.35)',
-  brand: '#6C5CE7',
-  brandLight: '#A29BFE',
-  success: '#00B894',
-  error: '#E17055',
-  border: 'rgba(255,255,255,0.08)',
-  borderLight: 'rgba(255,255,255,0.06)',
+  bg: 'var(--color-bg-base)',
+  card: 'var(--surface-06)',
+  cardHover: 'var(--surface-10)',
+  text: 'var(--color-text-primary)',
+  text2: 'var(--color-text-secondary)',
+  text3: 'var(--color-text-tertiary)',
+  brand: 'var(--color-brand)',
+  brandLight: 'var(--color-brand-light)',
+  success: 'var(--color-success)',
+  error: 'var(--color-error)',
+  border: 'var(--surface-08)',
+  borderLight: 'var(--surface-06)',
+  onBrand: 'var(--color-on-brand)',
 };
 
 /** 预制标签 */
@@ -260,20 +225,19 @@ const Gallery: React.FC = () => {
     <div style={{ padding: 24, maxWidth: 1200 }}>
       {/* 悬浮效果 CSS */}
       <style>{`
-        .gallery-card { transition: box-shadow 0.25s ease; }
-        .gallery-card:hover { box-shadow: 0 8px 24px rgba(108,92,231,0.15); }
+        .gallery-card { transition: border-color 0.18s ease; }
+        .gallery-card:hover { border-color: var(--color-border) !important; }
         .gallery-thumb-img { transition: transform 0.35s ease; }
-        .gallery-card:hover .gallery-thumb-img { transform: scale(1.08); }
+        .gallery-card:hover .gallery-thumb-img { transform: scale(1.04); }
       `}</style>
 
       {/* 页面标题 */}
       <div style={{ marginBottom: 32 }}>
-        <h1 style={{ fontSize: 28, fontWeight: 700, color: C.text, marginBottom: 8,
-          background: 'linear-gradient(135deg, #F0F0F5, #A29BFE)',
-          WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-          壁纸画廊
+        <h1 style={{ fontSize: 26, fontWeight: 600, color: C.text, marginBottom: 8,
+          letterSpacing: '-0.2px' }}>
+          壁纸库
         </h1>
-        <p style={{ color: C.text2, fontSize: 14, margin: 0 }}>浏览和管理你的壁纸收藏</p>
+        <p style={{ color: C.text2, fontSize: 13.5, margin: 0 }}>浏览、套用和管理本机壁纸</p>
       </div>
 
       {/* 筛选栏 */}
@@ -285,7 +249,7 @@ const Gallery: React.FC = () => {
             <button key={tab} onClick={() => setFilter(tab)} style={{
               padding: '6px 16px', border: 'none', borderRadius: 8, cursor: 'pointer',
               fontSize: 13, transition: 'all 0.2s',
-              background: filter === tab ? 'rgba(108,92,231,0.2)' : 'transparent',
+              background: filter === tab ? 'var(--brand-a20)' : 'transparent',
               color: filter === tab ? C.brandLight : C.text2,
             }}>
               {tab === 'all' ? '全部' : tab === 'image' ? '图片' : tab === 'html' ? 'HTML' : '视频'}
@@ -295,23 +259,23 @@ const Gallery: React.FC = () => {
         <div style={{ display: 'flex', gap: 8 }}>
           <button onClick={handleImportImage} style={{
             display: 'flex', alignItems: 'center', gap: 6, padding: '8px 16px',
-            border: `1px solid rgba(108,92,231,0.4)`, borderRadius: 12, cursor: 'pointer',
-            background: 'rgba(108,92,231,0.1)', color: C.brandLight, fontSize: 13,
+            border: `1px solid var(--brand-a40)`, borderRadius: 12, cursor: 'pointer',
+            background: 'var(--brand-a10)', color: C.brandLight, fontSize: 13,
           }}>导入图片</button>
           <button onClick={handleImportHTMLFile} style={{
             display: 'flex', alignItems: 'center', gap: 6, padding: '8px 16px',
-            border: `1px solid rgba(108,92,231,0.4)`, borderRadius: 12, cursor: 'pointer',
-            background: 'rgba(108,92,231,0.1)', color: C.brandLight, fontSize: 13,
+            border: `1px solid var(--brand-a40)`, borderRadius: 12, cursor: 'pointer',
+            background: 'var(--brand-a10)', color: C.brandLight, fontSize: 13,
           }}>导入 HTML 文件</button>
           <button onClick={handleImportHTML} style={{
             display: 'flex', alignItems: 'center', gap: 6, padding: '8px 16px',
-            border: `1px solid rgba(108,92,231,0.4)`, borderRadius: 12, cursor: 'pointer',
-            background: 'rgba(108,92,231,0.1)', color: C.brandLight, fontSize: 13,
+            border: `1px solid var(--brand-a40)`, borderRadius: 12, cursor: 'pointer',
+            background: 'var(--brand-a10)', color: C.brandLight, fontSize: 13,
           }}>导入 HTML 文件夹</button>
           <button onClick={handleImportVideo} style={{
             display: 'flex', alignItems: 'center', gap: 6, padding: '8px 16px',
-            border: `1px solid rgba(108,92,231,0.4)`, borderRadius: 12, cursor: 'pointer',
-            background: 'rgba(108,92,231,0.1)', color: C.brandLight, fontSize: 13,
+            border: `1px solid var(--brand-a40)`, borderRadius: 12, cursor: 'pointer',
+            background: 'var(--brand-a10)', color: C.brandLight, fontSize: 13,
           }}>导入视频</button>
         </div>
       </div>
@@ -327,7 +291,7 @@ const Gallery: React.FC = () => {
             <button key={tag} onClick={() => handleTagFilter(tag)} style={{
               padding: '3px 12px', border: 'none', borderRadius: 20, cursor: 'pointer',
               fontSize: 12, transition: 'all 0.2s',
-              background: isActive ? 'rgba(108,92,231,0.3)' : 'rgba(255,255,255,0.04)',
+              background: isActive ? 'var(--brand-a30)' : 'var(--surface-04)',
               color: isActive ? C.brandLight : C.text2,
               outline: isActive ? `1px solid ${C.brand}` : 'none',
             }}>{tag}</button>
@@ -336,7 +300,7 @@ const Gallery: React.FC = () => {
         {activeTag && (
           <button onClick={() => setActiveTag(null)} style={{
             padding: '3px 10px', border: 'none', borderRadius: 20, cursor: 'pointer',
-            fontSize: 11, background: 'rgba(225,112,85,0.2)', color: C.error,
+            fontSize: 11, background: 'rgba(196,105,90,0.2)', color: C.error,
           }}>清除筛选</button>
         )}
       </div>
@@ -373,7 +337,7 @@ const Gallery: React.FC = () => {
                   onDoubleClick={(e) => { e.stopPropagation(); handleApply(wp); }}>
                   {isActive && (
                     <div style={{ position: 'absolute', top: 8, right: 8, padding: '3px 10px',
-                      background: C.brand, borderRadius: 20, fontSize: 11, color: '#fff',
+                      background: C.brand, borderRadius: 20, fontSize: 11, color: C.onBrand,
                       fontWeight: 600, zIndex: 2 }}>使用中</div>
                   )}
                   {thumbUrls[wp.id] ? (
@@ -383,18 +347,18 @@ const Gallery: React.FC = () => {
                   ) : wp.type === 'html' ? (
                     <div style={{ width: '100%', height: '100%', display: 'flex',
                       alignItems: 'center', justifyContent: 'center',
-                      background: 'linear-gradient(135deg, #1a1a2e, #16213e)' }}>
-                      <span style={{ padding: '6px 14px', background: 'rgba(108,92,231,0.3)',
-                        border: '1px solid rgba(108,92,231,0.5)', borderRadius: 6,
+                      background: 'var(--surface-04)' }}>
+                      <span style={{ padding: '6px 14px', background: 'var(--brand-a30)',
+                        border: '1px solid var(--brand-a50)', borderRadius: 6,
                         color: C.brandLight, fontSize: 13, fontWeight: 600, letterSpacing: 1 }}>HTML</span>
                     </div>
                   ) : wp.type === 'video' ? (
                     <div style={{ width: '100%', height: '100%', display: 'flex',
                       alignItems: 'center', justifyContent: 'center',
-                      background: 'linear-gradient(135deg, #1e1e3f, #2d1b4e)' }}>
-                      <span style={{ padding: '6px 14px', background: 'rgba(253,121,168,0.3)',
-                        border: '1px solid rgba(253,121,168,0.5)', borderRadius: 6,
-                        color: '#fd79a8', fontSize: 13, fontWeight: 600, letterSpacing: 1 }}>VIDEO</span>
+                      background: 'var(--surface-04)' }}>
+                      <span style={{ padding: '6px 14px', background: 'rgba(192,138,91,0.28)',
+                        border: '1px solid rgba(192,138,91,0.45)', borderRadius: 6,
+                        color: '#C08A5B', fontSize: 13, fontWeight: 600, letterSpacing: 1 }}>VIDEO</span>
                     </div>
                   ) : (
                     <div style={{ width: '100%', height: '100%', display: 'flex',
@@ -411,8 +375,8 @@ const Gallery: React.FC = () => {
                     title={wp.name}>{wp.name}</div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
                     <span style={{ fontSize: 11, padding: '2px 8px', borderRadius: 4,
-                      background: wp.type === 'image' ? 'rgba(0,184,148,0.15)' : wp.type === 'video' ? 'rgba(253,121,168,0.15)' : 'rgba(108,92,231,0.15)',
-                      color: wp.type === 'image' ? C.success : wp.type === 'video' ? '#fd79a8' : C.brandLight }}>
+                      background: wp.type === 'image' ? 'rgba(79,157,126,0.14)' : wp.type === 'video' ? 'rgba(192,138,91,0.14)' : 'var(--brand-a15)',
+                      color: wp.type === 'image' ? C.success : wp.type === 'video' ? '#C08A5B' : C.brandLight }}>
                       {wp.type === 'image' ? '图片' : wp.type === 'video' ? '视频' : 'HTML'}
                     </span>
                     {wp.resolution && <span style={{ fontSize: 11, color: C.text3 }}>{wp.resolution}</span>}
@@ -431,7 +395,7 @@ const Gallery: React.FC = () => {
                           <button key={tag} onClick={() => handleToggleTag(wp, tag)} style={{
                             padding: '2px 8px', border: 'none', borderRadius: 10, cursor: 'pointer',
                             fontSize: 10, transition: 'all 0.15s',
-                            background: hasTag ? 'rgba(108,92,231,0.3)' : 'rgba(255,255,255,0.04)',
+                            background: hasTag ? 'var(--brand-a30)' : 'var(--surface-04)',
                             color: hasTag ? C.brandLight : C.text3,
                             outline: hasTag ? `1px solid ${C.brand}` : '1px solid transparent',
                           }}>{tag}</button>
@@ -447,13 +411,13 @@ const Gallery: React.FC = () => {
                           placeholder="输入自定义标签..."
                           style={{
                             flex: 1, padding: '3px 8px', border: `1px solid ${C.border}`,
-                            borderRadius: 6, background: 'rgba(255,255,255,0.04)',
+                            borderRadius: 6, background: 'var(--surface-04)',
                             color: C.text, fontSize: 11, outline: 'none',
                           }}
                         />
                         <button onClick={() => handleAddCustomTag(wp)} style={{
                           padding: '3px 8px', border: 'none', borderRadius: 6,
-                          background: 'rgba(108,92,231,0.3)', color: C.brandLight,
+                          background: 'var(--brand-a30)', color: C.brandLight,
                           cursor: 'pointer', fontSize: 11,
                         }}>添加</button>
                       </div>
@@ -461,13 +425,13 @@ const Gallery: React.FC = () => {
                       {wp.tags?.filter(t => !PRESET_TAGS.includes(t)).map(tag => (
                         <button key={tag} onClick={() => handleToggleTag(wp, tag)} style={{
                           padding: '2px 8px', border: 'none', borderRadius: 10, cursor: 'pointer',
-                          fontSize: 10, background: 'rgba(108,92,231,0.3)',
+                          fontSize: 10, background: 'var(--brand-a30)',
                           color: C.brandLight, outline: `1px solid ${C.brand}`,
                         }}>{tag} </button>
                       ))}
                       <button onClick={() => setEditingTagId(null)} style={{
                         padding: '2px 8px', border: 'none', borderRadius: 10, cursor: 'pointer',
-                        fontSize: 10, background: 'rgba(255,255,255,0.06)', color: C.text2,
+                        fontSize: 10, background: 'var(--surface-06)', color: C.text2,
                         marginTop: 4,
                       }}>完成</button>
                     </>
@@ -476,11 +440,11 @@ const Gallery: React.FC = () => {
                       {wp.tags?.slice(0, 4).map(tag => (
                         <span key={tag} onClick={() => handleTagFilter(tag)} style={{
                           padding: '2px 8px', borderRadius: 10, fontSize: 10,
-                          background: 'rgba(108,92,231,0.12)', color: C.brandLight,
+                          background: 'var(--brand-a12)', color: C.brandLight,
                           cursor: 'pointer', transition: 'background 0.15s',
                         }}
-                          onMouseEnter={e => (e.target as HTMLElement).style.background = 'rgba(108,92,231,0.25)'}
-                          onMouseLeave={e => (e.target as HTMLElement).style.background = 'rgba(108,92,231,0.12)'}
+                          onMouseEnter={e => (e.target as HTMLElement).style.background = 'var(--brand-a25)'}
+                          onMouseLeave={e => (e.target as HTMLElement).style.background = 'var(--brand-a12)'}
                         >{tag}</span>
                       ))}
                       {wp.tags && wp.tags.length > 4 && (
@@ -496,7 +460,7 @@ const Gallery: React.FC = () => {
 
                 {/* 操作按钮 */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4,
-                  padding: '6px 12px 10px', borderTop: `1px solid rgba(255,255,255,0.04)` }}
+                  padding: '6px 12px 10px', borderTop: `1px solid var(--surface-04)` }}
                   onClick={e => e.stopPropagation()}>
                   <button onClick={() => handleToggleFavorite(wp.id)} title={wp.isFavorite ? '取消收藏' : '收藏'} style={{
                     padding: '6px 8px', border: 'none', borderRadius: 6, background: 'transparent',
@@ -509,8 +473,8 @@ const Gallery: React.FC = () => {
                   <button onClick={() => handleApply(wp)} disabled={isApplying} style={{
                     flex: 1, padding: '6px 12px', border: 'none', borderRadius: 6,
                     background: isActive
-                      ? 'rgba(225,112,85,0.2)'
-                      : isApplying ? 'rgba(108,92,231,0.1)' : 'rgba(108,92,231,0.2)',
+                      ? 'rgba(196,105,90,0.2)'
+                      : isApplying ? 'var(--brand-a10)' : 'var(--brand-a20)',
                     color: isActive ? C.error : C.brandLight,
                     cursor: isApplying ? 'not-allowed' : 'pointer',
                     opacity: isApplying ? 0.5 : 1, fontWeight: 500, fontSize: 12,
