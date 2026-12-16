@@ -23,6 +23,32 @@ interface ImportResult {
   error?: string;
 }
 
+/** 自动更新状态，与主进程 update-service 的 UpdateState 对应 */
+export type UpdateStage =
+  | 'idle'
+  | 'checking'
+  | 'available'
+  | 'up-to-date'
+  | 'downloading'
+  | 'downloaded'
+  | 'error'
+  | 'unsupported';
+
+export interface UpdateState {
+  stage: UpdateStage;
+  current: string;
+  latest?: string;
+  notes?: string;
+  publishedAt?: string;
+  releaseUrl?: string;
+  percent?: number;
+  transferred?: number;
+  total?: number;
+  bytesPerSecond?: number;
+  message?: string;
+  checkedAt?: string;
+}
+
 export interface AppApi {
   wallpaper: {
     setImage: (id: string, style?: string) => Promise<{ success: boolean; error?: string }>;
@@ -76,6 +102,14 @@ export interface AppApi {
     onCloseDialog: (callback: () => void) => void;
     offCloseDialog: (callback: () => void) => void;
     sendCloseResponse: (action: string, remember: boolean) => Promise<{ success: boolean }>;
+  };
+  update: {
+    getState: () => Promise<UpdateState>;
+    check: () => Promise<UpdateState>;
+    download: () => Promise<UpdateState>;
+    install: () => Promise<boolean>;
+    openRelease: () => Promise<void>;
+    onState: (callback: (state: UpdateState) => void) => () => void;
   };
 }
 

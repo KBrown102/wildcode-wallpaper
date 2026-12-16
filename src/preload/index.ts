@@ -75,6 +75,31 @@ export interface ScreenInfo {
   scale: number;
 }
 
+export type UpdateStage =
+  | 'idle'
+  | 'checking'
+  | 'available'
+  | 'up-to-date'
+  | 'downloading'
+  | 'downloaded'
+  | 'error'
+  | 'unsupported';
+
+export interface UpdateState {
+  stage: UpdateStage;
+  current: string;
+  latest?: string;
+  notes?: string;
+  publishedAt?: string;
+  releaseUrl?: string;
+  percent?: number;
+  transferred?: number;
+  total?: number;
+  bytesPerSecond?: number;
+  message?: string;
+  checkedAt?: string;
+}
+
 // 通过 contextBridge 暴露安全 API 给渲染进程
 contextBridge.exposeInMainWorld('api', {
   // 壁纸操作
@@ -188,5 +213,25 @@ contextBridge.exposeInMainWorld('api', {
     },
     sendCloseResponse: (action: string, remember: boolean) =>
       ipcRenderer.invoke('window:close-response', action, remember),
+  },
+
+  // 自动更新
+  update: {
+    getState: () =>
+      ipcRenderer.invoke('update:state'),
+    check: () =>
+      ipcRenderer.invoke('update:check'),
+    download: () =>
+      ipcRenderer.invoke('update:download'),
+    install: () =>
+      ipcRenderer.invoke('update:install'),
+    openRelease: () =>
+      ipcRenderer.invoke('update:openRelease'),
+    // 状态变化推送，返回取消订阅函数
+    onState: (callback: (state: UpdateState) => void) => {
+      const listener = (_e: unknown, value: UpdateState) => callback(value);
+      ipcRenderer.on('update:state', listener);
+      return () => ipcRenderer.removeListener('update:state', listener);
+    },
   },
 });

@@ -5,6 +5,13 @@
     "output": "release"
   },
   "electronDist": "node_modules/electron/dist",
+  "publish": [
+    {
+      "provider": "github",
+      "owner": "KBrown102",
+      "repo": "wildcode-wallpaper"
+    }
+  ],
   "files": [
     "dist/**/*",
     "package.json",

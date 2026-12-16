@@ -28,6 +28,7 @@ export default defineConfig({
                 'wallpaper',
                 'uuid',
                 'electron-store',
+                'electron-updater',
               ],
             },
           },

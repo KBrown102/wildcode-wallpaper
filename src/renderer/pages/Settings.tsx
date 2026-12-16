@@ -9,11 +9,35 @@ import {
   CodeOutlined,
   SoundOutlined,
   AudioMutedOutlined,
+  CloudDownloadOutlined,
+  ReloadOutlined,
 } from '@ant-design/icons';
 import type { AppSettings } from '../../main/services/settings-service';
 import type { Wallpaper } from '../../shared/types';
+import type { UpdateState } from '../api';
 import { THEMES, useTheme, resolveAccent } from '../theme';
 import { useSkin } from '../skin';
+
+/** 字节数转人话 */
+function formatSize(bytes?: number): string {
+  if (!bytes || bytes <= 0) return '';
+  if (bytes >= 1024 * 1024 * 1024) return `${(bytes / 1073741824).toFixed(1)} GB`;
+  if (bytes >= 1024 * 1024) return `${(bytes / 1048576).toFixed(1)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
+/** 检查时间转相对说法 */
+function formatCheckedAt(iso?: string): string {
+  if (!iso) return '';
+  const diff = Date.now() - new Date(iso).getTime();
+  if (!Number.isFinite(diff) || diff < 0) return '';
+  const min = Math.floor(diff / 60000);
+  if (min < 1) return '刚刚检查';
+  if (min < 60) return `${min} 分钟前检查`;
+  const hour = Math.floor(min / 60);
+  if (hour < 24) return `${hour} 小时前检查`;
+  return `${Math.floor(hour / 24)} 天前检查`;
+}
 
 const C = {
   text: 'var(--color-text-primary)',
@@ -36,6 +60,39 @@ const Settings: React.FC = () => {
   const skin = useSkin();
   const [skinList, setSkinList] = useState<Wallpaper[]>([]);
   const [skinThumbs, setSkinThumbs] = useState<Record<string, string>>({});
+
+  // 自动更新
+  const [upd, setUpd] = useState<UpdateState | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    window.api.update.getState().then((s) => {
+      if (alive) setUpd(s);
+    });
+    const off = window.api.update.onState((s) => {
+      if (alive) setUpd(s);
+    });
+    return () => {
+      alive = false;
+      off?.();
+    };
+  }, []);
+
+  const handleCheck = async () => {
+    const next = await window.api.update.check();
+    setUpd(next);
+    if (next.stage === 'up-to-date') message.success('已经是最新版本');
+    if (next.stage === 'error') message.error(next.message || '检查失败');
+  };
+
+  const handleDownload = async () => {
+    const next = await window.api.update.download();
+    setUpd(next);
+  };
+
+  const handleInstall = async () => {
+    await window.api.update.install();
+  };
 
   useEffect(() => {
     (async () => {
@@ -497,6 +554,166 @@ const Settings: React.FC = () => {
             </div>
           </Form.Item>
         </Form>
+      </Card>
+
+      {/* 软件更新 */}
+      <Card
+        size="small"
+        style={{ background: C.card, borderColor: C.border, marginBottom: 24 }}
+        styles={{ body: { padding: '20px 24px' } }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+          <CloudDownloadOutlined style={{ color: C.brand, fontSize: 17 }} />
+          <span style={{ color: C.text, fontSize: 15, fontWeight: 500 }}>软件更新</span>
+        </div>
+        <div style={{ color: C.text3, fontSize: 12, marginBottom: 14 }}>
+          每天自动查一次，有新版本会提示。下载完自己决定什么时候重启换版本。
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+          <span style={{ color: C.text, fontSize: 13 }}>当前版本 v{upd?.current || __APP_VERSION__}</span>
+          {upd?.checkedAt && (
+            <span style={{ color: C.text3, fontSize: 11.5 }}>{formatCheckedAt(upd.checkedAt)}</span>
+          )}
+        </div>
+
+        {/* 有新版 */}
+        {upd?.stage === 'available' && (
+          <div
+            style={{
+              marginTop: 12,
+              padding: '10px 12px',
+              borderRadius: 8,
+              background: 'var(--brand-a20)',
+              border: '1px solid var(--color-border)',
+            }}
+          >
+            <div style={{ color: C.brandLight, fontSize: 13, fontWeight: 500 }}>
+              发现新版本 v{upd.latest}
+            </div>
+            {upd.notes ? (
+              <div
+                style={{
+                  color: C.text2,
+                  fontSize: 12,
+                  marginTop: 6,
+                  maxHeight: 96,
+                  overflowY: 'auto',
+                  whiteSpace: 'pre-wrap',
+                  lineHeight: 1.55,
+                }}
+              >
+                {upd.notes}
+              </div>
+            ) : (
+              <div style={{ color: C.text3, fontSize: 12, marginTop: 4 }}>这个版本没写更新说明</div>
+            )}
+          </div>
+        )}
+
+        {/* 下载中 */}
+        {upd?.stage === 'downloading' && (
+          <div style={{ marginTop: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: C.text2 }}>
+              <span>正在下载 v{upd.latest}…</span>
+              <span>
+                {upd.percent ?? 0}%{upd.bytesPerSecond ? ` · ${formatSize(upd.bytesPerSecond)}/s` : ''}
+              </span>
+            </div>
+            <div
+              style={{
+                height: 4,
+                marginTop: 6,
+                borderRadius: 2,
+                background: 'var(--surface-08)',
+                overflow: 'hidden',
+              }}
+            >
+              <div
+                style={{
+                  width: `${upd.percent ?? 0}%`,
+                  height: '100%',
+                  background: 'var(--color-brand)',
+                  transition: 'width 200ms linear',
+                }}
+              />
+            </div>
+            {upd.total ? (
+              <div style={{ marginTop: 5, fontSize: 11, color: C.text3 }}>
+                {formatSize(upd.transferred)} / {formatSize(upd.total)}
+              </div>
+            ) : null}
+          </div>
+        )}
+
+        {upd?.stage === 'downloaded' && (
+          <div style={{ marginTop: 12, fontSize: 12.5, color: C.brandLight }}>
+            v{upd.latest} 已经下载完了，重启后生效。
+          </div>
+        )}
+
+        {upd?.stage === 'up-to-date' && (
+          <div style={{ marginTop: 12, fontSize: 12.5, color: C.text2 }}>已经是最新版本。</div>
+        )}
+
+        {upd?.stage === 'error' && (
+          <div style={{ marginTop: 12, fontSize: 12.5, color: '#D97A6C' }}>{upd.message}</div>
+        )}
+
+        {upd?.stage === 'unsupported' && (
+          <div style={{ marginTop: 12, fontSize: 12, color: C.text3 }}>{upd.message}</div>
+        )}
+
+        <div style={{ display: 'flex', gap: 8, marginTop: 14, flexWrap: 'wrap', alignItems: 'center' }}>
+          {/* 有新版时只留「下载」，避免误点重复检查 */}
+          {upd?.stage !== 'available' && upd?.stage !== 'downloading' && upd?.stage !== 'downloaded' && (
+            <Button
+              size="small"
+              icon={<ReloadOutlined />}
+              onClick={handleCheck}
+              loading={upd?.stage === 'checking'}
+              disabled={upd?.stage === 'unsupported'}
+              style={{ background: 'var(--surface-04)', color: C.text2, borderColor: C.border }}
+            >
+              {upd?.stage === 'checking' ? '检查中' : '检查更新'}
+            </Button>
+          )}
+
+          {upd?.stage === 'available' && (
+            <Button
+              size="small"
+              type="primary"
+              icon={<CloudDownloadOutlined />}
+              onClick={handleDownload}
+              style={{ background: C.brand, borderColor: C.brand }}
+            >
+              下载 v{upd.latest}
+            </Button>
+          )}
+
+          {upd?.stage === 'downloaded' && (
+            <Button
+              size="small"
+              type="primary"
+              onClick={handleInstall}
+              style={{ background: C.brand, borderColor: C.brand }}
+            >
+              重启并安装
+            </Button>
+          )}
+
+          <Button
+            size="small"
+            onClick={() => window.api.update.openRelease()}
+            style={
+              upd?.stage === 'available' || upd?.stage === 'downloaded'
+                ? { background: 'transparent', color: C.text3, borderColor: C.border, borderStyle: 'dashed' }
+                : { background: 'transparent', color: C.text3, border: 'none', paddingLeft: 2 }
+            }
+          >
+            打开发布页
+          </Button>
+        </div>
       </Card>
 
       <Divider style={{ borderColor: C.border, margin: '0 0 16px' }} />

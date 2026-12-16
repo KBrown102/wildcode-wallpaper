@@ -143,6 +143,20 @@ src/
 
 视频皮肤优先静音起播（一定放行），起来之后按上次设的音量试一次，被自动播放策略挡住就退回静音继续播，右下角留一个常驻控制条。
 
+## 自动更新怎么做的
+
+走 `electron-updater` 的 GitHub provider。仓库地址写在 `electron-builder.json` 的 `publish` 段，打包时自动生成两个文件：`app-update.yml` 随安装包进 resources，`latest.yml` 放在产物目录里发给用户比对版本。
+
+运行顺序：启动 30 秒后查一次 GitHub Release，同一天只查一次（日期记在 `settings.json` 的 `lastUpdateCheck`）。查到了先不下载，在设置页「软件更新」里显示版本号和更新说明，点「下载」才开始拉；下完再点「重启并安装」才换版本。开发模式（`app.isPackaged === false`）和便携版直接跳过，免得覆盖开发环境或塞进临时目录。
+
+### 发新版要做的三件事
+
+1. 改 `package.json` 的 `version`
+2. `npm run build` 出包，产物在 `release/`
+3. 建一个 tag 为 `v<version>` 的 GitHub Release，**必须上传这三个**：`WildCode-Wallpaper-<version>-x64.exe`、同名的 `.exe.blockmap`、`latest.yml`
+
+portable 版可以一起传，但自动更新只认 NSIS 安装版。漏传 `latest.yml` 客户端会报"没有找到发布版本"，漏传 blockmap 会退化成全量下载（能更，但白费用户流量）。
+
 ## 文档
 
 | 文档 | 内容 |

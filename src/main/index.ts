@@ -4,6 +4,7 @@ import { registerAllIpcHandlers } from './ipc';
 import { getDatabase, closeDatabase } from './database/db';
 import { getWallpaperManager } from './wallpaper/wallpaper-manager';
 import { initTray, destroyTray } from './services/tray-service';
+import { initUpdater, scheduleBackgroundCheck } from './services/update-service';
 import { getSetting, setSetting } from './services/settings-service';
 import { getDataDir } from './config/data-dir';
 import { findTheme } from '../shared/theme';
@@ -150,6 +151,10 @@ app.whenReady().then(async () => {
   console.log('[Main] local-file:// protocol registered');
 
   createWindow();
+
+  // 自动更新：dev / 便携版会自动跳过，见 update-service
+  initUpdater();
+  scheduleBackgroundCheck();
 
   // 初始化系统托盘：双击显示主窗口，右键菜单可退出
   initTray(

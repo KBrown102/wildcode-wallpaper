@@ -29,6 +29,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   skinMuted: true,
   skinVolume: 40,
   skinPaused: false,
+  lastUpdateCheck: '',
 };
 
 const SETTINGS_FILE = 'settings.json';

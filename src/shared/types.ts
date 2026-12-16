@@ -110,6 +110,8 @@ export interface AppSettings {
   skinMuted: boolean;
   skinVolume: number; // 0-100
   skinPaused: boolean;
+  // 上次自动检查更新的日期（YYYY-MM-DD），一天只自动查一次
+  lastUpdateCheck: string;
 }
 
 export interface AIGeneration {
