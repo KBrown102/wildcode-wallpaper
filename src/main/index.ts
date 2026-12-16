@@ -1,4 +1,4 @@
-import { app, BrowserWindow, shell, ipcMain, protocol, net } from 'electron';
+import { app, BrowserWindow, screen, shell, ipcMain, protocol, net } from 'electron';
 import { join } from 'path';
 import { registerAllIpcHandlers } from './ipc';
 import { getDatabase, closeDatabase } from './database/db';
@@ -26,10 +26,14 @@ function createWindow(): void {
   // 启动底色跟用户选的主题走，否则选松林主题启动时先闪一下石墨色
   const themeBase = findTheme(String(getSetting('theme') || '')).base;
 
+  // 固定尺寸对齐 WildCode 系统优化工具。屏幕比它小的时候按工作区收，避免底边被任务栏吃掉
+  const { workAreaSize } = screen.getPrimaryDisplay();
+  const width = Math.min(1180, workAreaSize.width);
+  const height = Math.min(760, workAreaSize.height);
+
   mainWindow = new BrowserWindow({
-    // 尺寸对齐 WildCode 系统优化工具（1180×760），固定不可拉伸
-    width: 1180,
-    height: 760,
+    width,
+    height,
     resizable: false,
     maximizable: false,
     fullscreenable: false,
