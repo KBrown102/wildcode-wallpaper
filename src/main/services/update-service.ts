@@ -220,13 +220,18 @@ export function openReleasePage(): void {
 /**
  * 启动后台检查：延迟 30 秒，一天最多一次。
  * 延迟是为了别和应用启动抢网络和磁盘，用户开软件第一眼不该是转圈。
+ *
+ * 只有真问到结果才把当天记成已检查。失败不记账，否则那天网络一断，
+ * 重启多少次都不会再自己查了。
  */
 export function scheduleBackgroundCheck(): void {
   if (!app.isPackaged || isPortable()) return;
   setTimeout(async () => {
     const today = new Date().toISOString().slice(0, 10);
     if (String(getSetting('lastUpdateCheck') || '') === today) return;
-    setSetting('lastUpdateCheck', today);
-    await checkForUpdates();
+    const result = await checkForUpdates();
+    if (result.stage === 'available' || result.stage === 'up-to-date') {
+      setSetting('lastUpdateCheck', today);
+    }
   }, 30_000);
 }

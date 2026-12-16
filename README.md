@@ -147,7 +147,7 @@ src/
 
 走 `electron-updater` 的 GitHub provider。仓库地址写在 `electron-builder.json` 的 `publish` 段，打包时自动生成两个文件：`app-update.yml` 随安装包进 resources，`latest.yml` 放在产物目录里发给用户比对版本。
 
-运行顺序：启动 30 秒后查一次 GitHub Release，同一天只查一次（日期记在 `settings.json` 的 `lastUpdateCheck`）。查到了先不下载，在设置页「软件更新」里显示版本号和更新说明，点「下载」才开始拉；下完再点「重启并安装」才换版本。开发模式（`app.isPackaged === false`）和便携版直接跳过，免得覆盖开发环境或塞进临时目录。
+运行顺序：启动 30 秒后查一次 GitHub Release，同一天只查一次（日期记在 `settings.json` 的 `lastUpdateCheck`，只在真拿到结果时记账，失败不记，好让网络恢复后重启能补查）。查到了先不下载，在设置页「软件更新」里显示版本号和更新说明，点「下载」才开始拉；下完再点「重启并安装」才换版本。开发模式（`app.isPackaged === false`）和便携版直接跳过，免得覆盖开发环境或塞进临时目录。
 
 ### 发新版要做的三件事
 
