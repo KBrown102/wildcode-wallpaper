@@ -11,6 +11,7 @@
 - **视频壁纸**：mp4 / webm / avi / mov / mkv，自动抽帧生成缩略图
 - **壁纸库**：图片、HTML 目录、视频统一导入，支持标签、收藏、搜索、缩略图预览
 - **换肤**：石墨 / 深海 / 松林 / 陶土 / 夜纸五套主题，只换底色与强调色、不动版式；强调色可自定
+- **界面皮肤**：把壁纸库里的图片、HTML 页面、视频铺到软件窗口背景，面板自动变半透明；和桌面壁纸各用各的
 - **5 种显示风格**：填充 / 适应 / 拉伸 / 平铺 / 居中
 - **生成历史**：记录每次的提示词、模型与结果，可回溯复用
 - **系统托盘**：常驻托盘，关闭窗口可最小化而不是退出
@@ -18,7 +19,7 @@
 
 ## 下载
 
-到 [Releases](https://github.com/KBrown102/wildcode-wallpaper/releases) 下载 NSIS 安装版或便携版。
+到 [Releases](https://github.com/KBrown102/deskcanvas/releases) 下载 NSIS 安装版或便携版。
 
 ## 快速开始
 
@@ -53,6 +54,18 @@ node scripts/make-icon.js
 
 它会重新生成 `build/icon.ico`，打包时 electron-builder 读的就是这个文件。
 
+## 代码签名
+
+当前产物是未签名的。装的时候 Windows SmartScreen 会拦一次，点「更多信息 → 仍要运行」可以继续；某些企业策略或杀软会直接拦下。
+
+要签，需要一张代码签名证书，在 `electron-builder.json` 里配 `win.certificateFile` + `certificatePassword`（或走 `CSC_LINK` / `CSC_KEY_PASSWORD` 环境变量），然后正常 `npm run build` 就会带上签名。
+
+三种选择：
+
+- **自签名证书**（PowerShell `New-SelfSignedCertificate` + signtool）：免费，但只解决自己机器或手动信任过证书的机器，对外发布等于没签
+- **OV 代码签名证书**：能消除「未知发布者」，但新证书仍有 SmartScreen 信誉积累期，得靠下载量慢慢养
+- **EV 代码签名证书**：有硬件令牌或云签名服务，SmartScreen 直接放行，价格和流程都最重
+
 ## 技术栈
 
 | 领域 | 技术 |
@@ -80,6 +93,7 @@ src/
 ├── preload/       # contextBridge 安全桥接层
 ├── renderer/      # React 界面（壁纸库 / 生成 / 收藏 / 历史 / 详情 / 设置）
 │   ├── theme.ts   #   主题运行时（写到 CSS 变量）
+│   ├── skin.ts    #   界面皮肤运行时（背景层状态）
 │   └── api.d.ts   #   window.api 全局类型
 └── shared/        # 主进程与渲染进程共用：类型、主题表
 ```
@@ -95,6 +109,16 @@ src/
 ```
 
 换主题时只改 `--accent-rgb` 和底色，所有按钮、标签、选中态的透明度层次自动跟着变。要加新主题，往 `THEMES` 数组里加一项即可，界面和主进程都会认。
+
+## 界面皮肤怎么做的
+
+主题管颜色，皮肤管背景，两套互不干扰。皮肤存的是壁纸 id 而不是文件路径，壁纸被删掉之后启动时会自动退回无皮肤。
+
+主进程 `wallpaper:resolveSkin` 把 id 解析成可加载地址：HTML 壁纸如果存的是目录，会自动定位到里面的 `index.html`。渲染进程按类型分流：图片走 CSS `background-image`（四档适配 cover / contain / tile / center），HTML 走 `<iframe sandbox="allow-scripts">` 且不吃鼠标，视频走 `<video muted loop playsInline>`。
+
+面板默认是近似实底的 `--color-bg-panel`，挂上皮肤后改成 72% 透明度加 `backdrop-filter: blur(22px)`，同时窗口底色转透明，背景才透得出来。压暗靠一层可调浓度的黑色遮罩（0–80%），保证面板上的字始终看得清。
+
+视频皮肤优先静音起播（一定放行），起来之后按上次设的音量试一次，被自动播放策略挡住就退回静音继续播，右下角留一个常驻控制条。
 
 ## 文档
 

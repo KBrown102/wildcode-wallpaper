@@ -5,9 +5,15 @@ import {
   FolderOutlined,
   BgColorsOutlined,
   CheckOutlined,
+  PictureOutlined,
+  CodeOutlined,
+  SoundOutlined,
+  AudioMutedOutlined,
 } from '@ant-design/icons';
 import type { AppSettings } from '../../main/services/settings-service';
+import type { Wallpaper } from '../../shared/types';
 import { THEMES, useTheme, resolveAccent } from '../theme';
+import { useSkin } from '../skin';
 
 const C = {
   text: 'var(--color-text-primary)',
@@ -25,6 +31,35 @@ const Settings: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [currentDataDir, setCurrentDataDir] = useState('');
   const { themeId, accent, setTheme } = useTheme();
+
+  // 背景皮肤
+  const skin = useSkin();
+  const [skinList, setSkinList] = useState<Wallpaper[]>([]);
+  const [skinThumbs, setSkinThumbs] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const list = await window.api.library.list({});
+        setSkinList(list);
+        const urls: Record<string, string> = {};
+        for (const wp of list) {
+          if (!wp.thumbnailPath) continue;
+          try {
+            const url = await window.api.system.getFileAsDataURL(wp.thumbnailPath);
+            if (url) urls[wp.id] = url;
+          } catch {
+            /* 单张缩略图读不到就留空 */
+          }
+        }
+        setSkinThumbs(urls);
+      } catch (err) {
+        console.error('Failed to load skins:', err);
+      }
+    })();
+  }, []);
+
+  const skinActive = !!skin.skinId && !!skin.media;
 
   /** 换主题：清掉自定义强调色，回到该主题的预设色 */
   const handleTheme = async (id: string) => {
@@ -187,6 +222,205 @@ const Settings: React.FC = () => {
             <span style={{ fontSize: 11.5, color: C.text3 }}>当前跟随主题预设，点色块可自定</span>
           )}
         </div>
+      </Card>
+
+      {/* 背景皮肤 */}
+      <Card
+        size="small"
+        style={{ background: C.card, borderColor: C.border, marginBottom: 24 }}
+        styles={{ body: { padding: '20px 24px' } }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+          <PictureOutlined style={{ color: C.brand, fontSize: 17 }} />
+          <span style={{ color: C.text, fontSize: 15, fontWeight: 500 }}>背景皮肤</span>
+        </div>
+        <div style={{ color: C.text3, fontSize: 12, marginBottom: 16 }}>
+          把壁纸铺在软件窗口背面，面板自动变半透明。和设置桌面壁纸互不影响，可以各用各的。
+        </div>
+
+        {/* 选择：横向缩略图条 */}
+        <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 6 }}>
+          <button
+            onClick={() => skin.pick('')}
+            title="不使用皮肤"
+            style={{
+              flex: 'none',
+              width: 84,
+              height: 54,
+              borderRadius: 8,
+              cursor: 'pointer',
+              background: 'transparent',
+              border: `1px dashed ${!skin.skinId ? C.brand : 'var(--color-border)'}`,
+              color: !skin.skinId ? C.brandLight : C.text3,
+              fontSize: 11.5,
+            }}
+          >
+            无
+          </button>
+          {skinList.map((wp) => {
+            const on = wp.id === skin.skinId;
+            return (
+              <button
+                key={wp.id}
+                onClick={() => skin.pick(wp.id)}
+                title={wp.name}
+                style={{
+                  flex: 'none',
+                  position: 'relative',
+                  width: 84,
+                  height: 54,
+                  padding: 0,
+                  borderRadius: 8,
+                  overflow: 'hidden',
+                  cursor: 'pointer',
+                  background: 'var(--surface-04)',
+                  border: `${on ? 2 : 1}px solid ${on ? C.brand : 'var(--color-border-light)'}`,
+                  boxSizing: 'border-box',
+                }}
+              >
+                {skinThumbs[wp.id] ? (
+                  <img
+                    src={skinThumbs[wp.id]}
+                    alt={wp.name}
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover',
+                      display: 'block',
+                      opacity: on ? 1 : 0.82,
+                    }}
+                  />
+                ) : (
+                  <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
+                    <CodeOutlined style={{ fontSize: 14, color: C.text3 }} />
+                  </span>
+                )}
+                {on && (
+                  <span
+                    style={{
+                      position: 'absolute',
+                      right: 4,
+                      top: 4,
+                      width: 16,
+                      height: 16,
+                      borderRadius: '50%',
+                      background: C.brand,
+                      color: 'var(--color-on-brand)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <CheckOutlined style={{ fontSize: 9 }} />
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {skinList.length === 0 && (
+          <div style={{ marginTop: 8, fontSize: 12, color: C.text3 }}>
+            壁纸库还是空的，先去「壁纸库」导入或生成一张。
+          </div>
+        )}
+
+        {skinActive && (
+          <>
+            {/* 适配方式 */}
+            {skin.media !== 'html' && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 16 }}>
+                <span style={{ fontSize: 12, color: C.text2, minWidth: 48 }}>适配</span>
+                <div style={{ display: 'flex', gap: 2, padding: 2, borderRadius: 8, background: 'var(--surface-04)' }}>
+                  {([
+                    { v: 'cover', label: '填满' },
+                    { v: 'contain', label: '完整' },
+                    { v: 'tile', label: '平铺' },
+                    { v: 'center', label: '居中' },
+                  ] as const).map((o) => {
+                    const on = skin.fit === o.v;
+                    return (
+                      <button
+                        key={o.v}
+                        onClick={() => skin.setFit(o.v)}
+                        style={{
+                          padding: '4px 12px',
+                          borderRadius: 6,
+                          border: 'none',
+                          cursor: 'pointer',
+                          fontSize: 12,
+                          background: on ? 'var(--surface-08)' : 'transparent',
+                          color: on ? C.text : C.text2,
+                          transition: 'background 160ms, color 160ms',
+                        }}
+                      >
+                        {o.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* 暗化 */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 12 }}>
+              <span style={{ fontSize: 12, color: C.text2, minWidth: 48 }}>暗化</span>
+              <input
+                type="range"
+                min={0}
+                max={80}
+                step={2}
+                value={skin.dim}
+                onChange={(e) => skin.setDim(Number(e.target.value))}
+                style={{ flex: 1, maxWidth: 240, accentColor: 'var(--color-brand)' }}
+              />
+              <span style={{ fontSize: 11.5, color: C.text3, width: 34, fontVariantNumeric: 'tabular-nums' }}>
+                {skin.dim}%
+              </span>
+            </div>
+
+            {/* 视频：这里只放长期生效的偏好，暂停这类临时操作走右下角控制条 */}
+            {skin.media === 'video' && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 12, flexWrap: 'wrap' }}>
+                <span style={{ fontSize: 12, color: C.text2, minWidth: 48 }}>声音</span>
+                <button
+                  onClick={() => skin.setVideo({ muted: !skin.muted })}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 5,
+                    padding: '4px 10px',
+                    borderRadius: 6,
+                    border: `1px solid ${C.border}`,
+                    background: 'var(--surface-04)',
+                    color: skin.muted ? C.text3 : C.text2,
+                    fontSize: 12,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {skin.muted ? <AudioMutedOutlined /> : <SoundOutlined />}
+                  {skin.muted ? '静音播放' : '带声音播放'}
+                </button>
+                {!skin.muted && (
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={skin.volume}
+                    onChange={(e) => skin.setVideo({ volume: Number(e.target.value) })}
+                    style={{ width: 96, accentColor: 'var(--color-brand)' }}
+                  />
+                )}
+                <span style={{ fontSize: 11.5, color: C.text3 }}>视频皮肤的暂停、音量可以随时在右下角调</span>
+              </div>
+            )}
+
+            <div style={{ marginTop: 12, fontSize: 11.5, color: C.text3 }}>
+              当前：{skin.name || '已选皮肤'}
+              {skin.media === 'html' && ' · HTML 皮肤里的鼠标交互会被拦截，只用来做背景'}
+            </div>
+          </>
+        )}
       </Card>
 
       {/* 应用设置 */}

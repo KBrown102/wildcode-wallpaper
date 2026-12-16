@@ -31,6 +31,7 @@ const Gallery: React.FC = () => {
   const [applyingId, setApplyingId] = useState<string | null>(null);
   const [activeWallpaperId, setActiveWallpaperId] = useState<string | null>(null);
   const [thumbUrls, setThumbUrls] = useState<Record<string, string>>({});
+  const [allWallpapers, setAllWallpapers] = useState<Wallpaper[]>([]);
   // 标签编辑
   const [editingTagId, setEditingTagId] = useState<string | null>(null);
   const [customTagInput, setCustomTagInput] = useState('');
@@ -52,6 +53,8 @@ const Gallery: React.FC = () => {
       if (activeTag) filterParam.tag = activeTag;
       const list = await window.api.library.list(filterParam);
       setWallpapers(list);
+      // 首卡统计要用全量，筛选时保留上次拿到的全量
+      if (filter === 'all' && !activeTag) setAllWallpapers(list);
       // 加载缩略图
       const urls: Record<string, string> = {};
       for (const wp of list) {
@@ -239,6 +242,60 @@ const Gallery: React.FC = () => {
         </h1>
         <p style={{ color: C.text2, fontSize: 13.5, margin: 0 }}>浏览、套用和管理本机壁纸</p>
       </div>
+
+      {/* 当前壁纸 + 库统计 */}
+      {allWallpapers.length > 0 && (() => {
+        const cur = allWallpapers.find(w => w.id === activeWallpaperId) || null;
+        const counts = [
+          { n: allWallpapers.filter(w => w.type === 'image').length, l: '图片' },
+          { n: allWallpapers.filter(w => w.type === 'html').length, l: 'HTML' },
+          { n: allWallpapers.filter(w => w.type === 'video').length, l: '视频' },
+        ];
+        return (
+          <div style={{
+            display: 'flex', alignItems: 'center', gap: 16, padding: '14px 18px',
+            background: C.card, borderRadius: 14, border: `1px solid ${C.border}`,
+            marginBottom: 16,
+          }}>
+            <div style={{
+              width: 96, height: 54, borderRadius: 8, overflow: 'hidden', flex: 'none',
+              background: 'var(--surface-04)', display: 'flex',
+              alignItems: 'center', justifyContent: 'center',
+            }}>
+              {cur && thumbUrls[cur.id] ? (
+                <img src={thumbUrls[cur.id]} alt={cur.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              ) : (
+                <span style={{ fontSize: 11, color: C.text3 }}>{cur ? cur.type : '—'}</span>
+              )}
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{
+                fontSize: 13.5, color: C.text, fontWeight: 500,
+                whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+              }}>
+                {cur ? cur.name : '桌面当前没用本工具设置的壁纸'}
+              </div>
+              <div style={{ fontSize: 12, color: C.text3, marginTop: 3 }}>
+                {cur
+                  ? `${cur.type === 'image' ? '图片' : cur.type === 'html' ? 'HTML' : '视频'}${
+                      cur.resolution ? ` · ${cur.resolution}` : ''
+                    } · 正在用作桌面壁纸`
+                  : '双击壁纸卡片上的缩略图即可设为桌面壁纸'}
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: 20, flex: 'none' }}>
+              {counts.map(s => (
+                <div key={s.l} style={{ textAlign: 'center' }}>
+                  <div style={{ fontSize: 16, color: C.text, fontVariantNumeric: 'tabular-nums', lineHeight: 1.2 }}>
+                    {s.n}
+                  </div>
+                  <div style={{ fontSize: 11, color: C.text3 }}>{s.l}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })()}
 
       {/* 筛选栏 */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between',

@@ -23,6 +23,12 @@ const DEFAULT_SETTINGS: AppSettings = {
   closeBehavior: 'ask',
   theme: 'graphite',
   accent: '',
+  skinId: '',
+  skinFit: 'cover',
+  skinDim: 32,
+  skinMuted: true,
+  skinVolume: 40,
+  skinPaused: false,
 };
 
 const SETTINGS_FILE = 'settings.json';

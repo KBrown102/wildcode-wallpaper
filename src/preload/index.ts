@@ -93,6 +93,8 @@ contextBridge.exposeInMainWorld('api', {
       ipcRenderer.invoke('wallpaper:getCurrentId'),
     getFileUrl: (id: string) =>
       ipcRenderer.invoke('wallpaper:getFileUrl', id),
+    resolveSkin: (id: string) =>
+      ipcRenderer.invoke('wallpaper:resolveSkin', id),
     cancel: () =>
       ipcRenderer.invoke('wallpaper:cancel'),
   },

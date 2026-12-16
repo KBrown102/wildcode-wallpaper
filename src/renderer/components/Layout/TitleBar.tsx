@@ -1,47 +1,55 @@
 import React, { useState, useEffect } from 'react';
-import { Minus, Square, X } from 'lucide-react';
+import { Minus, Square, X, Layers } from 'lucide-react';
 
+/**
+ * 顶栏：品牌、版本、窗口按钮。
+ * 窗口是 frame:false，按钮自己画；拖拽区靠 CSS 的 -webkit-app-region。
+ */
 export const TitleBar: React.FC = () => {
   const [isMaximized, setIsMaximized] = useState(false);
 
   useEffect(() => {
-    // 监听窗口最大化状态变化
     const handleResize = () => {
-      // 通过 window.matchMedia 检测是否全屏
       setIsMaximized(window.matchMedia('(display-mode: fullscreen)').matches);
     };
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  const handleMinimize = () => {
-    // 通过 IPC 调用主进程最小化
-    (window as any).api?.system?.minimize?.();
-  };
-
-  const handleMaximize = () => {
-    (window as any).api?.system?.maximize?.();
-    setIsMaximized(!isMaximized);
-  };
-
-  const handleClose = () => {
-    (window as any).api?.system?.close?.();
-  };
-
   return (
-    <div className="titlebar">
-      <div className="titlebar-drag" />
-      <div className="titlebar-controls">
-        <button className="titlebar-btn" onClick={handleMinimize} title="最小化">
-          <Minus size={14} />
-        </button>
-        <button className="titlebar-btn" onClick={handleMaximize} title={isMaximized ? '还原' : '最大化'}>
-          <Square size={12} />
-        </button>
-        <button className="titlebar-btn titlebar-btn-close" onClick={handleClose} title="关闭">
-          <X size={14} />
-        </button>
+    <header className="app-head panel">
+      <div className="head-brand">
+        <span className="head-logo">
+          <Layers size={15} strokeWidth={2} />
+        </span>
+        <div className="head-title-box">
+          <span className="head-title">WildCode</span>
+          <span className="head-sub">桌面壁纸工具</span>
+        </div>
+        <span className="head-ver">v{__APP_VERSION__}</span>
       </div>
-    </div>
+
+      <div className="head-right">
+        <div className="head-controls">
+          <button className="head-btn" onClick={() => window.api.system.minimize()} title="最小化">
+            <Minus size={13} />
+          </button>
+          <button
+            className="head-btn"
+            onClick={() => window.api.system.maximize()}
+            title={isMaximized ? '还原' : '最大化'}
+          >
+            <Square size={11} />
+          </button>
+          <button
+            className="head-btn head-btn-close"
+            onClick={() => window.api.system.close()}
+            title="关闭"
+          >
+            <X size={13} />
+          </button>
+        </div>
+      </div>
+    </header>
   );
 };

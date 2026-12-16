@@ -32,16 +32,8 @@ function createWindow(): void {
     minWidth: 900,
     minHeight: 600,
     title: APP_TITLE,
-    // 无边框窗口，自定义标题栏
+    // 无边框窗口，标题栏由渲染进程自己画（含品牌与窗口按钮）
     frame: false,
-    // 窗口标题栏样式（Windows）
-    titleBarStyle: 'hidden',
-    // 窗口标题栏叠加层（Windows）
-    titleBarOverlay: {
-      color: themeBase,
-      symbolColor: '#ECEDEF',
-      height: 36,
-    },
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       nodeIntegration: false,

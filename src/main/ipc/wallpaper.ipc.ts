@@ -75,6 +75,30 @@ export function registerWallpaperIpc(): void {
     }
   });
 
+  // 解析一张壁纸的可加载地址，供界面皮肤层使用
+  // HTML 壁纸的 filePath 可能是目录，这里统一定位到入口文件
+  ipcMain.handle('wallpaper:resolveSkin', async (_event, id: string) => {
+    try {
+      const wallpaper = await wallpaperRepo.findById(id);
+      if (!wallpaper) return null;
+      let target = wallpaper.filePath;
+      if (wallpaper.type === 'html') {
+        if (fs.statSync(target).isDirectory()) {
+          target = path.join(target, 'index.html');
+          if (!fs.existsSync(target)) return null;
+        }
+      }
+      if (!fs.existsSync(target)) return null;
+      return {
+        type: wallpaper.type,
+        name: wallpaper.name,
+        url: 'file:///' + encodeURI(target.replace(/\\/g, '/')),
+      };
+    } catch {
+      return null;
+    }
+  });
+
   // 取消当前壁纸
   ipcMain.handle('wallpaper:cancel', async () => {
     try {

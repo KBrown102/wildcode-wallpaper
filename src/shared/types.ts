@@ -103,6 +103,13 @@ export interface AppSettings {
   // 外观：主题 id（graphite/deep/pine/clay/paper）与自定义强调色
   theme: string;
   accent: string;
+  // 界面皮肤：把壁纸库里的一张壁纸铺到软件窗口背景（空字符串 = 不启用）
+  skinId: string;
+  skinFit: 'cover' | 'contain' | 'tile' | 'center';
+  skinDim: number; // 0-80，背景上压一层黑的浓度
+  skinMuted: boolean;
+  skinVolume: number; // 0-100
+  skinPaused: boolean;
 }
 
 export interface AIGeneration {

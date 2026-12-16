@@ -4,6 +4,7 @@ import { ConfigProvider, theme, message } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
 import { Sidebar } from './components/Layout/Sidebar';
 import { TitleBar } from './components/Layout/TitleBar';
+import { BackgroundLayer } from './components/Layout/BackgroundLayer';
 import CloseDialog from './components/CloseDialog';
 import Gallery from './pages/Gallery';
 import Generate from './pages/Generate';
@@ -11,6 +12,7 @@ import Favorites from './pages/Favorites';
 import Settings from './pages/Settings';
 import Detail from './pages/Detail';
 import { useTheme, resolveAccent, THEMES } from './theme';
+import { useSkin } from './skin';
 import { onAccentText } from '../shared/theme';
 import './styles/global.css';
 
@@ -20,10 +22,13 @@ message.config({ top: 44 });
 export default function App() {
   const [showCloseDialog, setShowCloseDialog] = useState(false);
   const { themeId, accent, hydrate } = useTheme();
+  const skinMedia = useSkin((s) => s.media);
+  const hydrateSkin = useSkin((s) => s.hydrate);
 
   useEffect(() => {
     hydrate();
-  }, [hydrate]);
+    void hydrateSkin();
+  }, [hydrate, hydrateSkin]);
 
   useEffect(() => {
     const handler = () => setShowCloseDialog(true);
@@ -60,11 +65,12 @@ export default function App() {
 
   return (
     <ConfigProvider locale={zhCN} theme={antdConfig}>
-      <div className="app-container">
+      <div className={`app-shell${skinMedia ? ' has-skin' : ''}`}>
+        <BackgroundLayer />
         <TitleBar />
         <div className="app-body">
           <Sidebar />
-          <main className="app-content">
+          <main className="app-content panel">
             <Routes>
               {/* 根路径没有对应菜单项，直接落到壁纸库，避免侧边栏无高亮 */}
               <Route path="/" element={<Navigate to="/gallery" replace />} />

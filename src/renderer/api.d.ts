@@ -32,6 +32,7 @@ export interface AppApi {
     getCurrent: () => Promise<Wallpaper | null>;
     getCurrentId: () => Promise<string | null>;
     getFileUrl: (id: string) => Promise<string | null>;
+    resolveSkin: (id: string) => Promise<{ type: Wallpaper['type']; name: string; url: string } | null>;
     cancel: () => Promise<{ success: boolean; error?: string }>;
   };
   library: {
