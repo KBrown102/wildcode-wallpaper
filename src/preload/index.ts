@@ -169,6 +169,14 @@ contextBridge.exposeInMainWorld('api', {
       ipcRenderer.invoke('system:minimize'),
     maximize: () =>
       ipcRenderer.invoke('system:maximize'),
+    isMaximized: () =>
+      ipcRenderer.invoke('system:isMaximized'),
+    // 最大化 / 还原状态变化，返回取消订阅函数
+    onMaximizeChange: (callback: (maximized: boolean) => void) => {
+      const listener = (_e: unknown, value: boolean) => callback(value);
+      ipcRenderer.on('window:maximize-changed', listener);
+      return () => ipcRenderer.removeListener('window:maximize-changed', listener);
+    },
     close: () =>
       ipcRenderer.invoke('system:close'),
     // 关闭弹窗 IPC

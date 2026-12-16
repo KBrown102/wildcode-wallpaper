@@ -43,20 +43,30 @@ export function registerSettingsIpc(): void {
 
 /**
  * 注册窗口控制 IPC 处理器
+ *
+ * 窗口按发消息的 webContents 反查，不用 getFocusedWindow——
+ * 窗口没拿到焦点时（比如被别的程序挡住）getFocusedWindow 返回 null，按钮就点了没反应。
  */
 export function registerWindowIpc(): void {
-  ipcMain.handle('system:minimize', () => {
-    BrowserWindow.getFocusedWindow()?.minimize();
+  const winOf = (event: Electron.IpcMainInvokeEvent) =>
+    BrowserWindow.fromWebContents(event.sender);
+
+  ipcMain.handle('system:minimize', (event) => {
+    winOf(event)?.minimize();
   });
 
-  ipcMain.handle('system:maximize', () => {
-    const win = BrowserWindow.getFocusedWindow();
+  ipcMain.handle('system:maximize', (event) => {
+    const win = winOf(event);
     if (win) {
       win.isMaximized() ? win.unmaximize() : win.maximize();
     }
   });
 
-  ipcMain.handle('system:close', () => {
-    BrowserWindow.getFocusedWindow()?.close();
+  ipcMain.handle('system:isMaximized', (event) => {
+    return winOf(event)?.isMaximized() ?? false;
+  });
+
+  ipcMain.handle('system:close', (event) => {
+    winOf(event)?.close();
   });
 }

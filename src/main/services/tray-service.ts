@@ -8,7 +8,7 @@ import * as fs from 'fs';
  * 提供托盘图标、右键菜单、双击显示窗口
  */
 
-const APP_TITLE = 'WildCode 桌面壁纸工具';
+const APP_TITLE = 'WildCode 桌面壁纸';
 
 let tray: Tray | null = null;
 

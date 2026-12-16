@@ -1,4 +1,4 @@
-# WildCode 桌面壁纸工具 — 组件清单
+# WildCode 桌面壁纸 — 组件清单
 
 > 最后更新：2026-12-16
 
@@ -8,19 +8,21 @@
 
 `src/renderer/components/Layout/TitleBar.tsx`
 
-自定义标题栏，配合 `titleBarOverlay` 使用。36px 高，左侧 `titlebar-drag` 承担拖拽，右侧三枚按钮调 `window.api.system.minimize/maximize/close`。
+自定义顶栏，52px 高（`.app-head.panel`）。窗口是 `frame:false` 固定尺寸，左侧品牌区（26px 应用图标 + WildCode + 桌面壁纸 + 版本号）靠 CSS `-webkit-app-region: drag` 承担拖拽，右侧三枚按钮调 `window.api.system.minimize/maximize/close`。
 
-无 props，内部只维护 `isMaximized` 用于切换最大化/还原的图标提示。图标来自 `lucide-react`（Minus / Square / X）。
+无 props。`maximized` 从 `window.api.system.isMaximized()` 初始化，之后订阅 `onMaximizeChange` 增量更新——主进程在 `maximize` / `unmaximize` 事件里推给渲染层。最大化/还原图标是手写的两个 SVG（`MaximizeIcon` / `RestoreIcon`），不用 lucide，为的是按 Windows 原生样式对齐 1.1px 描边。
+
+窗口配置是 `resizable: false`（只禁鼠标拖边）+ `maximizable: true`，所以缩放按钮始终可用。
 
 ## Layout/Sidebar
 
 `src/renderer/components/Layout/Sidebar.tsx`
 
-200px 固定侧边栏。无 props，自己用 `useNavigate` / `useLocation` 读路由。
+浮动面板里的分组侧边栏，宽 168px，自己用 `useNavigate` / `useLocation` 读路由。
 
-结构：品牌区（`sidebar-logo-mark` 图标底座 + WildCode + 桌面壁纸工具）→ 菜单（壁纸库 / AI 生成 / 收藏 / 设置）→ 页脚版本号。
+结构分两组：「内容」（壁纸库 / AI 生成 / 收藏）、「应用」（设置）。组名是小号灰字标签，组与组之间留空档。品牌区不在侧边栏，已经上移到顶栏。
 
-选中态是左侧 2px 竖条 + 极淡底色，竖条颜色取 `--color-brand`，换肤自动跟随。图标来自 `lucide-react`（LayoutGrid / Sparkles / Heart / Settings / Layers）。
+选中态是极淡底色 + 文字转高亮色，换肤自动跟随。图标来自 `lucide-react`（LayoutGrid / Sparkles / Heart / Settings），16px、1.8 描边。
 
 ## CloseDialog
 

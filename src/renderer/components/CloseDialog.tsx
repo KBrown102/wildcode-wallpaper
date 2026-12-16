@@ -52,7 +52,7 @@ const CloseDialog: React.FC<CloseDialogProps> = ({ open, onResponse }) => {
         boxShadow: '0 20px 60px rgba(0,0,0,0.5)',
       }}>
         <div style={{ color: C.text, fontSize: 16, fontWeight: 600, marginBottom: 8 }}>
-          关闭 WildCode 桌面壁纸工具
+          关闭 WildCode 桌面壁纸
         </div>
         <div style={{ color: C.text2, fontSize: 13, marginBottom: 22, lineHeight: 1.5 }}>
           关闭窗口后，壁纸将继续在桌面显示。

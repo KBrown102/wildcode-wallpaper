@@ -1,6 +1,6 @@
 {
   "appId": "com.wildcode.wallpaper",
-  "productName": "WildCode桌面壁纸工具",
+  "productName": "WildCode桌面壁纸",
   "directories": {
     "output": "release"
   },
@@ -30,7 +30,7 @@
     "allowToChangeInstallationDirectory": true,
     "createDesktopShortcut": true,
     "createStartMenuShortcut": true,
-    "shortcutName": "WildCode 桌面壁纸工具"
+    "shortcutName": "WildCode 桌面壁纸"
   },
   "portable": {
     "artifactName": "WildCode-Wallpaper-${version}-portable.exe"

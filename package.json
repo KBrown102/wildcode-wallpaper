@@ -1,7 +1,7 @@
 {
   "name": "wildcode-wallpaper",
-  "version": "0.3.0",
-  "description": "WildCode 桌面壁纸工具 - 用 AI 生成图片、HTML、视频壁纸并一键套用到桌面",
+  "version": "0.3.1",
+  "description": "WildCode 桌面壁纸 - 用 AI 生成图片、HTML、视频壁纸并一键套用到桌面",
   "main": "dist/main/index.js",
   "scripts": {
     "dev": "vite",

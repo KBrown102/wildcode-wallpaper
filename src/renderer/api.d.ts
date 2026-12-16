@@ -70,6 +70,8 @@ export interface AppApi {
     showInFolder: (filePath: string) => Promise<{ success: boolean; error?: string }>;
     minimize: () => void;
     maximize: () => void;
+    isMaximized: () => Promise<boolean>;
+    onMaximizeChange: (callback: (maximized: boolean) => void) => () => void;
     close: () => void;
     onCloseDialog: (callback: () => void) => void;
     offCloseDialog: (callback: () => void) => void;

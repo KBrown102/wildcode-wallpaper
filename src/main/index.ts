@@ -8,7 +8,7 @@ import { getSetting, setSetting } from './services/settings-service';
 import { getDataDir } from './config/data-dir';
 import { findTheme } from '../shared/theme';
 
-const APP_TITLE = 'WildCode 桌面壁纸工具';
+const APP_TITLE = 'WildCode 桌面壁纸';
 
 // 仅开发模式开调试端口，打包后不生效
 if (!app.isPackaged) {
@@ -34,8 +34,9 @@ function createWindow(): void {
   mainWindow = new BrowserWindow({
     width,
     height,
+    // 只禁鼠标拖边缩放，最大化按钮照用
     resizable: false,
-    maximizable: false,
+    maximizable: true,
     fullscreenable: false,
     title: APP_TITLE,
     // 无边框窗口，标题栏由渲染进程自己画（含品牌与窗口按钮）
@@ -56,6 +57,13 @@ function createWindow(): void {
   mainWindow.on('ready-to-show', () => {
     mainWindow?.show();
   });
+
+  // 最大化状态推给渲染层，顶栏按钮据此切换图标
+  const sendMaximized = (value: boolean) => {
+    mainWindow?.webContents.send('window:maximize-changed', value);
+  };
+  mainWindow.on('maximize', () => sendMaximized(true));
+  mainWindow.on('unmaximize', () => sendMaximized(false));
 
   // 外部链接用默认浏览器打开
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
