@@ -4,9 +4,19 @@ node_modules/
 # ---------- 构建 / 打包产物 ----------
 dist/
 release/
+out/
 
 # ---------- 本地数据（开发模式数据目录） ----------
 data/
+
+# ---------- 环境变量与密钥 ----------
+# 千万别把 API Key 写进仓库；需要示例就提交 .env.example
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
 
 # ---------- 个人环境配置 ----------
 .npmrc
@@ -18,6 +28,8 @@ debug.bat
 release.bat
 cleanup.bat
 cleanup.ps1
+*.local.bat
+*.local.ps1
 
 # ---------- 日志 ----------
 *.log
@@ -25,6 +37,22 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+
+# ---------- 构建缓存 / 临时文件 ----------
+*.tsbuildinfo
+.eslintcache
+.vite/
+.cache/
+*.tmp
+*.bak
+*.orig
+*.rej
+*~
+
+# ---------- 截图与调试产物 ----------
+shots/
+_screenshots/
+*.dmp
 
 # ---------- 编辑器 / IDE ----------
 .idea/
