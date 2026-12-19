@@ -21,7 +21,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   language: 'zh',
   dataDir: '',
   closeBehavior: 'ask',
-  theme: 'graphite',
+  theme: 'rock',
   accent: '',
   skinId: '',
   skinFit: 'cover',

@@ -100,7 +100,7 @@ export interface AppSettings {
   dataDir: string;
   // 关闭窗口行为：ask=每次询问、tray=最小化到托盘、quit=直接退出
   closeBehavior: 'ask' | 'tray' | 'quit';
-  // 外观：主题 id（graphite/deep/pine/clay/paper）与自定义强调色
+  // 外观：主题 id（rock/sea/pine/sand/paper）与自定义强调色
   theme: string;
   accent: string;
   // 界面皮肤：把壁纸库里的一张壁纸铺到软件窗口背景（空字符串 = 不启用）

@@ -1,5 +1,13 @@
 import { create } from 'zustand';
-import { THEMES, DEFAULT_THEME, findTheme, resolveAccent, isValidHex } from '../shared/theme';
+import {
+  THEMES,
+  DEFAULT_THEME,
+  findTheme,
+  normalizeThemeId,
+  resolveAccent,
+  isValidHex,
+} from '../shared/theme';
+import { THEME_BACKDROPS } from './theme-assets';
 
 /**
  * 渲染进程主题运行时
@@ -7,7 +15,18 @@ import { THEMES, DEFAULT_THEME, findTheme, resolveAccent, isValidHex } from '../
  * 页面所有颜色都读这些变量，换主题不需要重渲染任何组件。
  */
 
-export { THEMES, DEFAULT_THEME, resolveAccent };
+export { THEMES, DEFAULT_THEME, resolveAccent, findTheme };
+
+/** 当前主题自带背景图 URL；纯配色主题返回 undefined */
+export function getThemeBackdrop(themeId: string): string | undefined {
+  const spec = findTheme(themeId);
+  return spec.backdrop ? THEME_BACKDROPS[spec.backdrop] : undefined;
+}
+
+/** 当前主题规格（含背景压黑浓度、适配方式） */
+export function getThemeSpec(themeId: string) {
+  return findTheme(themeId);
+}
 
 /** hex 转 rgb 三元组，供 CSS 里 rgba(var(--accent-rgb), .2) 使用 */
 function hexToRgb(hex: string): [number, number, number] {
@@ -61,7 +80,7 @@ export const useTheme = create<ThemeState>((set) => ({
 
   setTheme: (themeId, accent = '') => {
     applyTheme(themeId, accent);
-    set({ themeId, accent });
+    set({ themeId: normalizeThemeId(themeId), accent });
   },
 
   hydrate: async () => {
@@ -71,7 +90,7 @@ export const useTheme = create<ThemeState>((set) => ({
         api.settings.get('theme'),
         api.settings.get('accent'),
       ]);
-      const themeId = typeof storedTheme === 'string' && storedTheme ? storedTheme : DEFAULT_THEME;
+      const themeId = normalizeThemeId(typeof storedTheme === 'string' ? storedTheme : '');
       const accent = typeof storedAccent === 'string' ? storedAccent : '';
       applyTheme(themeId, accent);
       set({ themeId, accent, hydrated: true });

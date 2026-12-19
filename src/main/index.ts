@@ -24,7 +24,7 @@ let forceQuit = false; // true 时真正退出，false 时关窗口只最小化�
 let dialogShowing = false; // 防止重复触发关闭弹窗
 
 function createWindow(): void {
-  // 启动底色跟用户选的主题走，否则选松林主题启动时先闪一下石墨色
+  // 启动底色跟用户选的主题走，否则选松风主题启动时先闪一下岩灰色
   const themeBase = findTheme(String(getSetting('theme') || '')).base;
 
   // 固定尺寸对齐 WildCode 系统优化工具。屏幕比它小的时候按工作区收，避免底边被任务栏吃掉

@@ -15,7 +15,7 @@ import {
 import type { AppSettings } from '../../main/services/settings-service';
 import type { Wallpaper } from '../../shared/types';
 import type { UpdateState } from '../api';
-import { THEMES, useTheme, resolveAccent } from '../theme';
+import { THEMES, useTheme, resolveAccent, getThemeBackdrop } from '../theme';
 import { useSkin } from '../skin';
 
 /** 字节数转人话 */
@@ -209,20 +209,21 @@ const Settings: React.FC = () => {
           <span style={{ color: C.text, fontSize: 15, fontWeight: 500 }}>外观</span>
         </div>
         <div style={{ color: C.text3, fontSize: 12, marginBottom: 16 }}>
-          换主题只动底色和强调色，版式不变。改完立即生效，不用重启。
+          每套主题包含一套配色和一张自带背景素材，选中后同时生效；版式不变，改完立即生效。
         </div>
 
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           {THEMES.map((t) => {
             const on = t.id === themeId;
             const shownAccent = on && accent ? accent : t.accent;
+            const backdrop = getThemeBackdrop(t.id);
             return (
               <button
                 key={t.id}
                 onClick={() => handleTheme(t.id)}
                 title={t.label}
                 style={{
-                  width: 96,
+                  width: 128,
                   padding: 6,
                   borderRadius: 10,
                   cursor: 'pointer',
@@ -234,17 +235,17 @@ const Settings: React.FC = () => {
               >
                 <div
                   style={{
-                    height: 40,
-                    borderRadius: 6,
-                    background: t.base,
+                    height: 72,
+                    borderRadius: 8,
+                    background: backdrop
+                      ? `url("${backdrop}") center/cover no-repeat`
+                      : t.base,
                     border: '1px solid rgba(255,255,255,0.07)',
                     position: 'relative',
                     overflow: 'hidden',
                   }}
                 >
-                  <span style={{ position: 'absolute', left: 8, top: 9, width: 20, height: 3, borderRadius: 2, background: shownAccent }} />
-                  <span style={{ position: 'absolute', left: 8, top: 17, width: 32, height: 3, borderRadius: 2, background: 'rgba(255,255,255,0.22)' }} />
-                  <span style={{ position: 'absolute', right: 8, bottom: 8, width: 9, height: 9, borderRadius: '50%', background: shownAccent }} />
+                  <span style={{ position: 'absolute', left: 8, top: 8, width: 20, height: 3, borderRadius: 2, background: shownAccent }} />
                 </div>
                 <div style={{ marginTop: 6, fontSize: 12, display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: on ? 'var(--color-text-primary)' : 'var(--color-text-secondary)' }}>
                   <span>{t.label}</span>

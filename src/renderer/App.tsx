@@ -11,7 +11,7 @@ import Generate from './pages/Generate';
 import Favorites from './pages/Favorites';
 import Settings from './pages/Settings';
 import Detail from './pages/Detail';
-import { useTheme, resolveAccent, THEMES } from './theme';
+import { useTheme, resolveAccent, findTheme, getThemeBackdrop } from './theme';
 import { useSkin } from './skin';
 import { onAccentText } from '../shared/theme';
 import './styles/global.css';
@@ -30,6 +30,10 @@ export default function App() {
     void hydrateSkin();
   }, [hydrate, hydrateSkin]);
 
+  // 有用户皮肤或当前主题自带背景时，面板才半透明透出底层
+  const themeBackdrop = getThemeBackdrop(themeId);
+  const hasBg = !!skinMedia || !!themeBackdrop;
+
   useEffect(() => {
     const handler = () => setShowCloseDialog(true);
     window.api.system.onCloseDialog?.(handler);
@@ -44,15 +48,14 @@ export default function App() {
   // antd 的 token 跟着主题走，否则按钮、输入框还是旧牌子色
   const antdConfig = useMemo(() => {
     const primary = resolveAccent(themeId, accent);
-    const base = THEMES.find((t) => t.id === themeId)?.base ?? '#121316';
-    const panel = THEMES.find((t) => t.id === themeId)?.panel ?? '#17181C';
+    const spec = findTheme(themeId);
     return {
       algorithm: theme.darkAlgorithm,
       token: {
         colorPrimary: primary,
-        colorBgBase: base,
+        colorBgBase: spec.base,
         colorBgContainer: 'rgba(255, 255, 255, 0.05)',
-        colorBgElevated: panel,
+        colorBgElevated: spec.panel,
         colorBorder: 'rgba(255, 255, 255, 0.10)',
         colorBorderSecondary: 'rgba(255, 255, 255, 0.07)',
         // 主按钮上的字色跟着强调色明暗走，浅绿/砂色底上用白字会糊
@@ -65,7 +68,7 @@ export default function App() {
 
   return (
     <ConfigProvider locale={zhCN} theme={antdConfig}>
-      <div className={`app-shell${skinMedia ? ' has-skin' : ''}`}>
+      <div className={`app-shell${hasBg ? ' has-skin' : ''}`}>
         <BackgroundLayer />
         <TitleBar />
         <div className="app-body">
