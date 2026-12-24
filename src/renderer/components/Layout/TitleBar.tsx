@@ -38,7 +38,7 @@ export const TitleBar: React.FC = () => {
   }, []);
 
   return (
-    <header className="app-head panel">
+    <header className="app-head">
       <div className="head-right">
         <div className="head-controls">
           <button className="head-btn" onClick={() => window.api.system.minimize()} title="最小化">
@@ -63,3 +63,4 @@ export const TitleBar: React.FC = () => {
     </header>
   );
 };
+

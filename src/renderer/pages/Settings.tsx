@@ -202,7 +202,7 @@ const Settings: React.FC = () => {
         style={{
           display: 'grid',
           gridTemplateColumns: 'minmax(0, 1.15fr) minmax(0, 0.85fr)',
-          gap: 20,
+          gap: 16,
           alignItems: 'start',
         }}
       >
@@ -240,30 +240,42 @@ const Settings: React.FC = () => {
                   background: backdrop
                     ? `url("${backdrop}") center/cover no-repeat`
                     : t.base,
-                  border: `${on ? 2 : 1}px solid ${on ? shownAccent : 'var(--color-border-light)'}`,
+                  border: `1px solid ${on ? shownAccent : 'var(--color-border-light)'}`,
+                  boxShadow: on ? `0 0 0 2px color-mix(in srgb, ${shownAccent} 34%, transparent)` : 'none',
                   boxSizing: 'border-box',
-                  transition: 'border-color 160ms',
+                  transition: 'border-color 160ms, box-shadow 160ms',
                 }}
               >
+                {on && (
+                  <span
+                    style={{
+                      position: 'absolute',
+                      top: 6,
+                      right: 6,
+                      width: 14,
+                      height: 14,
+                      borderRadius: '50%',
+                      background: shownAccent,
+                      boxShadow: '0 0 0 3px rgba(0,0,0,0.35)',
+                      zIndex: 2,
+                    }}
+                  />
+                )}
                 <span
                   style={{
                     position: 'absolute',
                     left: 0,
                     right: 0,
                     bottom: 0,
-                    padding: '18px 10px 7px',
-                    background: 'linear-gradient(transparent, rgba(0,0,0,0.74))',
-                    fontSize: 12,
+                    padding: '14px 6px 5px',
+                    background: 'linear-gradient(transparent, rgba(0,0,0,0.78))',
+                    fontSize: 10.5,
                     lineHeight: 1.3,
                     color: 'var(--color-text-primary)',
                     textAlign: 'left',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 6,
                   }}
                 >
                   {t.label}
-                  {on && <CheckOutlined style={{ fontSize: 10, color: shownAccent }} />}
                 </span>
               </button>
             );
@@ -749,5 +761,6 @@ const Settings: React.FC = () => {
 };
 
 export default Settings;
+
 
 

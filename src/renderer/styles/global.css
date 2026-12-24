@@ -81,16 +81,29 @@ body {
   font-weight: 350;
 }
 
-/* ===== 应用布局：面板悬浮，四周留缝 ===== */
+/* 桌面应用：整窗禁止拖蓝选中，输入类控件单独放开 */
+body {
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+input,
+textarea,
+[contenteditable='true'] {
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: auto;
+}
+
+/* ===== 应用布局：整窗一体，分区靠 1px 分隔线 ===== */
 
 .app-shell {
-  position: relative;
+  position: fixed;
+  inset: 0;
   display: grid;
-  grid-template-rows: 24px 1fr;
-  gap: 6px;
-  width: 100%;
-  height: 100%;
-  padding: 0 10px 10px;
+  grid-template-rows: 1fr;
+  gap: 0;
   background: var(--color-bg-base);
 }
 
@@ -100,31 +113,30 @@ body {
 }
 
 .app-body {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 208px 1fr;
-  gap: 10px;
+  gap: 0;
   min-height: 0;
+  min-width: 0;
 }
 
-/* 所有面板共用：圆角、描边、溢出裁掉（内容自己滚） */
-.panel {
-  position: relative;
-  background: var(--color-bg-panel);
-  border: 1px solid var(--color-border-light);
-  border-radius: 14px;
-  overflow: hidden;
-}
-
-/* 有皮肤时面板半透明，能看见底下的壁纸；模糊的是身后那层，不是自己的底色 */
-.app-shell.has-skin .panel {
-  background: color-mix(in srgb, var(--color-bg-panel) 72%, transparent);
-  backdrop-filter: blur(22px) saturate(115%);
-  -webkit-backdrop-filter: blur(22px) saturate(115%);
-}
-
+/* 分区：侧栏与主区靠 1px 分隔线分开，各自贴边，没有独立圆角和缝隙 */
 .app-content {
   overflow-y: auto;
-  padding: 12px 22px 34px;
+  /* 顶部留出悬浮窗口按钮的高度，底部留出播放控制浮层的高度 */
+  padding: 34px 22px 52px;
+  min-width: 0;
+}
+
+/* 一体化后主区没有独立面板，套用壁纸皮肤时要压一层浅底，否则标题和说明压在亮壁纸上看不清 */
+.app-shell.has-skin .app-content {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-bg-base) 56%, transparent),
+    color-mix(in srgb, var(--color-bg-base) 44%, transparent)
+  );
 }
 
 /* ===== 背景皮肤层 ===== */
@@ -289,25 +301,23 @@ body {
   scrollbar-width: thin;
 }
 
-/* ===== 顶栏 ===== */
+/* ===== 窗口按钮：悬浮在内容之上的一层，不占布局、切页常驻 ===== */
 
 .app-head {
+  position: absolute;
+  top: 3px;
+  right: 4px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 8px;
-  -webkit-app-region: drag;
-  /* 顶栏不画面板，只留一条可拖动的空带，窗口按钮浮在右上 */
-  background: transparent;
-  border-color: transparent;
-}
-
-/* 有皮肤时也别给顶栏套半透明面板 */
-.app-shell.has-skin .app-head {
-  background: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border-color: transparent;
+  justify-content: flex-end;
+  padding: 2px 4px;
+  border-radius: 9px;
+  -webkit-app-region: no-drag;
+  background: color-mix(in srgb, var(--color-bg-base) 52%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 0 0 1px rgba(236, 242, 250, 0.06);
+  z-index: 9;
 }
 
 .head-brand {
@@ -397,6 +407,17 @@ body {
   flex-direction: column;
   gap: 4px;
   padding: 18px 14px;
+  min-height: 0;
+  overflow-y: auto;
+  background: color-mix(in srgb, var(--color-bg-panel) 78%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-right: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* 有皮肤时侧栏再透一点 */
+.app-shell.has-skin .sidebar {
+  background: color-mix(in srgb, var(--color-bg-panel) 66%, transparent);
 }
 
 /* 品牌区：图标 + 名字 + 版本副标题 */
@@ -623,7 +644,7 @@ body {
 .lib-thumb {
   position: relative;
   width: 100%;
-  height: 96px;
+  height: 92px;
   border-radius: 10px 10px 0 0;
   overflow: hidden;
   background: rgba(0, 0, 0, 0.3);
@@ -1204,6 +1225,9 @@ body {
 .app-container {
   background: var(--color-bg-base);
 }
+
+
+
 
 
 

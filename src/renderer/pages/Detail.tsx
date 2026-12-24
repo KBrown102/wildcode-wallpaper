@@ -241,6 +241,9 @@ const Detail: React.FC = () => {
 
   return (
     <div style={{ maxWidth: 1200 }}>
+      {/* 顶部拖拽带：详情页没有标题行，留一条隐形把手方便拖窗口 */}
+      <div className="drag-handle" style={{ height: 18 }} />
+
       {/* 返回按钮 */}
       <button onClick={() => navigate('/gallery')} style={{
         display: 'flex', alignItems: 'center', gap: 8, padding: '8px 16px',

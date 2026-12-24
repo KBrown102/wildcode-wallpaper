@@ -74,7 +74,7 @@ export default function App() {
         <TitleBar />
         <div className="app-body">
           <Sidebar />
-          <main className="app-content panel">
+          <main className="app-content">
             <Routes>
               {/* 根路径没有对应菜单项，直接落到壁纸库，避免侧边栏无高亮 */}
               <Route path="/" element={<Navigate to="/gallery" replace />} />
@@ -92,4 +92,5 @@ export default function App() {
     </ConfigProvider>
   );
 }
+
 

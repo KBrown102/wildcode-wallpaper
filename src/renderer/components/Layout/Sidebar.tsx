@@ -17,7 +17,7 @@ export const Sidebar: React.FC = () => {
   const groups = ['壁纸', '系统'];
 
   return (
-    <aside className="sidebar panel">
+    <aside className="sidebar">
       {/* 品牌区放在侧栏顶部，顶栏只留窗口按钮 */}
       <div className="side-brand">
         <img src={logo} alt="WildCode" draggable={false} />
@@ -57,4 +57,5 @@ export const Sidebar: React.FC = () => {
     </aside>
   );
 };
+
 
