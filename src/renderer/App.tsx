@@ -75,16 +75,18 @@ export default function App() {
         <div className="app-body">
           <Sidebar />
           <main className="app-content">
-            <Routes>
-              {/* 根路径没有对应菜单项，直接落到壁纸库，避免侧边栏无高亮 */}
-              <Route path="/" element={<Navigate to="/gallery" replace />} />
-              <Route path="/gallery" element={<Gallery />} />
-              <Route path="/generate" element={<Generate />} />
-              <Route path="/favorites" element={<Favorites />} />
-              <Route path="/history" element={<History />} />
-              <Route path="/settings" element={<Settings />} />
-              <Route path="/detail/:id" element={<Detail />} />
-            </Routes>
+            <div className="app-content-scroll">
+              <Routes>
+                {/* 根路径没有对应菜单项，直接落到壁纸库，避免侧边栏无高亮 */}
+                <Route path="/" element={<Navigate to="/gallery" replace />} />
+                <Route path="/gallery" element={<Gallery />} />
+                <Route path="/generate" element={<Generate />} />
+                <Route path="/favorites" element={<Favorites />} />
+                <Route path="/history" element={<History />} />
+                <Route path="/settings" element={<Settings />} />
+                <Route path="/detail/:id" element={<Detail />} />
+              </Routes>
+            </div>
           </main>
         </div>
         <CloseDialog open={showCloseDialog} onResponse={handleCloseResponse} />

@@ -18,50 +18,52 @@ export const Sidebar: React.FC = () => {
 
   return (
     <aside className="sidebar">
-      {/* 品牌区放在侧栏顶部，顶栏只留窗口按钮 */}
-      <div className="side-brand">
-        <img src={logo} alt="WildCode" draggable={false} />
-        <div>
-          <b>WildCode</b>
-          <small>Wallpaper v{__APP_VERSION__}</small>
+      <div className="sidebar-inner">
+        {/* 品牌区放在侧栏顶部，顶栏只留窗口按钮 */}
+        <div className="side-brand">
+          <img src={logo} alt="WildCode" draggable={false} />
+          <div>
+            <b>WildCode</b>
+            <small>Wallpaper v{__APP_VERSION__}</small>
+          </div>
         </div>
+
+        {groups.map((group) => (
+          <div className="sidebar-group" key={group}>
+            <div className="sidebar-label">{group}</div>
+            <nav className="sidebar-nav">
+              {menuItems
+                .filter((item) => item.group === group)
+                .map((item) => {
+                  const Icon = item.icon;
+                  const isActive =
+                    location.pathname === item.path ||
+                    (item.path === '/gallery' && location.pathname === '/');
+                  return (
+                    <button
+                      key={item.path}
+                      className={`sidebar-item${isActive ? ' active' : ''}`}
+                      onClick={() => navigate(item.path)}
+                    >
+                      <Icon size={15} strokeWidth={1.7} />
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
+            </nav>
+          </div>
+        ))}
+
+        <div className="side-note">全部在本机处理，不上传服务器。</div>
+        <a
+          className="side-site"
+          href="https://wallpaper.wildcode.cn"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          官网 · wallpaper.wildcode.cn ↗
+        </a>
       </div>
-
-      {groups.map((group) => (
-        <div className="sidebar-group" key={group}>
-          <div className="sidebar-label">{group}</div>
-          <nav className="sidebar-nav">
-            {menuItems
-              .filter((item) => item.group === group)
-              .map((item) => {
-                const Icon = item.icon;
-                const isActive =
-                  location.pathname === item.path ||
-                  (item.path === '/gallery' && location.pathname === '/');
-                return (
-                  <button
-                    key={item.path}
-                    className={`sidebar-item${isActive ? ' active' : ''}`}
-                    onClick={() => navigate(item.path)}
-                  >
-                    <Icon size={15} strokeWidth={1.7} />
-                    <span>{item.label}</span>
-                  </button>
-                );
-              })}
-          </nav>
-        </div>
-      ))}
-
-      <div className="side-note">全部在本机处理，不上传服务器。</div>
-      <a
-        className="side-site"
-        href="https://wallpaper.wildcode.cn"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        官网 · wallpaper.wildcode.cn ↗
-      </a>
     </aside>
   );
 };
