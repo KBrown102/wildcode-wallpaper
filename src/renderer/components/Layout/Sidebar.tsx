@@ -54,6 +54,14 @@ export const Sidebar: React.FC = () => {
       ))}
 
       <div className="side-note">全部在本机处理，不上传服务器。</div>
+      <a
+        className="side-site"
+        href="https://wallpaper.wildcode.cn"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        官网 · wallpaper.wildcode.cn ↗
+      </a>
     </aside>
   );
 };

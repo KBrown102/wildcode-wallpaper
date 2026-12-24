@@ -731,6 +731,14 @@ const Settings: React.FC = () => {
 
           <Button
             size="small"
+            onClick={() => window.open('https://wallpaper.wildcode.cn', '_blank', 'noopener')}
+            style={{ background: 'transparent', color: C.text2, borderColor: C.border }}
+          >
+            官网
+          </Button>
+
+          <Button
+            size="small"
             onClick={() => window.api.update.openRelease()}
             style={
               upd?.stage === 'available' || upd?.stage === 'downloaded'

@@ -516,6 +516,23 @@ textarea,
   color: rgba(236, 242, 250, 0.34);
 }
 
+/* 侧栏底部官网入口 */
+.side-site {
+  padding: 2px 10px 2px;
+  font-size: 10px;
+  line-height: 1.6;
+  color: rgba(236, 242, 250, 0.42);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.side-site:hover {
+  color: var(--color-brand-light);
+}
+
 /* ===== 壁纸库（版式对齐产品落地页的演示界面） ===== */
 
 /* 通用拖拽把手：标题行可以拖窗口，内部控件单独标 no-drag */
