@@ -17,6 +17,12 @@
 - **系统托盘**：常驻托盘，关闭窗口可最小化而不是退出
 - **数据本地**：壁纸库存本机 SQLite，API Key 只写本机 AppData，不外传
 
+## 官网
+
+产品主页：<https://wallpaper.wildcode.cn>
+
+页面源码在 [`site/`](site/)，图片素材托管在阿里云 OSS（`wildcode-img/wallpaper/`）。修改 `site/` 下的文件并推送到 `main` 后，GitHub Actions 会自动发布到 GitHub Pages。
+
 ## 下载
 
 到 [Releases](https://github.com/KBrown102/wildcode-wallpaper/releases) 下载 NSIS 安装版或便携版。

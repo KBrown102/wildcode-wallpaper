@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WildCode Wallpaper — 把 AI 生成的东西铺到桌面上 | 野码</title>
+<meta name="description" content="WildCode Wallpaper 是 WildCode 野码出品的 Windows 桌面壁纸软件：支持图片、整页 HTML 动态页面、视频三种壁纸，可 AI 生成，自带壁纸库、主题包与界面皮肤。">
+<meta property="og:title" content="WildCode Wallpaper — 把 AI 生成的东西铺到桌面上">
+<meta property="og:description" content="图片、整页 HTML 动态页面、视频，都是一张壁纸。支持 Windows 10/11，壁纸与 API Key 只存在本机。">
+<link rel="icon" type="image/png" href="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/icon-wallpaper.png">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Syne:wght@500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
+<style>
+/* ============ 基础 ============ */
+:root{
+  --bg:#070B10;
+  --bg-2:#0A1017;
+  --ink:#EEF4FA;
+  --dim:#94A3B5;
+  --faint:#5F6E80;
+  --teal:#56A08A;
+  --teal-hi:#7BE0BF;
+  --blue:#6F93CD;
+  --line:rgba(236,242,250,.1);
+  --line-soft:rgba(236,242,250,.06);
+  --card:rgba(16,24,33,.72);
+  --font-disp:'Syne','Noto Sans SC',sans-serif;
+  --font-body:'Noto Sans SC',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --maxw:1180px;
+  --radius:18px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-weight:300;
+  line-height:1.7;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(900px 520px at 18% -6%,rgba(86,160,138,.2),transparent 62%),
+    radial-gradient(820px 500px at 88% 8%,rgba(111,147,205,.16),transparent 60%),
+    linear-gradient(rgba(236,242,250,.022) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(236,242,250,.022) 1px,transparent 1px);
+  background-size:auto,auto,56px 56px,56px 56px;
+  mask-image:linear-gradient(#000 0%,#000 55%,transparent 100%);
+  -webkit-mask-image:linear-gradient(#000 0%,#000 55%,transparent 100%);
+}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;border:none;background:none;color:inherit;cursor:pointer}
+img{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--teal-hi);outline-offset:3px;border-radius:4px}
+::selection{background:var(--teal);color:#06100D}
+.wrap{position:relative;z-index:2;max-width:var(--maxw);margin:0 auto;padding:0 28px}
+
+/* ============ 导航 ============ */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:50;
+  transition:background .3s,border-color .3s,backdrop-filter .3s;
+  border-bottom:1px solid transparent;
+}
+.nav.scrolled{background:rgba(7,11,16,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom-color:var(--line-soft)}
+.nav-inner{max-width:var(--maxw);margin:0 auto;padding:0 28px;height:66px;display:flex;align-items:center;gap:26px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--font-disp);font-weight:700;font-size:16px;letter-spacing:.02em;white-space:nowrap}
+.brand img{width:30px;height:30px;border-radius:7px}
+.brand small{font-family:var(--font-body);font-weight:400;font-size:11px;color:var(--dim);letter-spacing:.14em;margin-left:2px}
+.nav-links{display:flex;align-items:center;gap:4px;margin-left:auto}
+.nav-links a{padding:7px 12px;border-radius:8px;font-size:14px;color:var(--dim);transition:color .2s,background .2s}
+.nav-links a:hover{color:var(--ink);background:rgba(236,242,250,.06)}
+.nav-links a.nav-gh{display:inline-flex;align-items:center;gap:6px}
+.nav-links a.nav-dl{
+  margin-left:8px;padding:8px 16px;border-radius:10px;font-size:14px;font-weight:500;
+  background:linear-gradient(135deg,#5DB596,#3F927C);color:#04110C;
+  box-shadow:0 6px 22px rgba(86,160,138,.3);transition:transform .2s,box-shadow .2s;
+}
+.nav-links a.nav-dl:hover{transform:translateY(-1px);box-shadow:0 10px 28px rgba(86,160,138,.42);background:linear-gradient(135deg,#5DB596,#3F927C);color:#04110C}
+.nav-burger{display:none;width:38px;height:38px;border-radius:9px;border:1px solid var(--line);margin-left:auto;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.nav-burger span{width:16px;height:1.5px;background:var(--ink);border-radius:2px}
+
+/* ============ Hero ============ */
+.hero{padding:128px 0 40px;position:relative;z-index:2}
+.hero-head{text-align:center;max-width:820px;margin:0 auto 46px}
+.kicker{
+  display:inline-flex;align-items:center;gap:9px;padding:6px 14px;border-radius:999px;
+  border:1px solid rgba(123,224,191,.28);background:rgba(86,160,138,.1);
+  font-size:12px;letter-spacing:.16em;color:var(--teal-hi);text-transform:uppercase;font-family:var(--font-disp);font-weight:600;
+}
+.kicker i{width:6px;height:6px;border-radius:50%;background:var(--teal-hi);box-shadow:0 0 10px var(--teal-hi);animation:blink 2.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+.hero h1{
+  font-size:clamp(34px,5.4vw,66px);line-height:1.16;font-weight:900;letter-spacing:-.01em;margin:22px 0 18px;
+}
+.hero h1 em{
+  font-style:normal;
+  background:linear-gradient(100deg,#9BEBD2 0%,#56A08A 42%,#8FB2E8 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero-sub{font-size:clamp(15px,1.6vw,18px);color:var(--dim);max-width:640px;margin:0 auto;font-weight:300}
+.hero-cta{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:30px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  padding:13px 26px;border-radius:13px;font-size:15px;font-weight:500;transition:transform .2s,box-shadow .2s,background .2s,border-color .2s;
+}
+.btn svg{flex:none}
+.btn-primary{background:linear-gradient(135deg,#63BC9D,#3F927C);color:#04110C;box-shadow:0 10px 30px rgba(86,160,138,.32)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 38px rgba(86,160,138,.45)}
+.btn-ghost{border:1px solid var(--line);background:rgba(236,242,250,.035);color:var(--ink)}
+.btn-ghost:hover{background:rgba(236,242,250,.08);border-color:rgba(236,242,250,.22)}
+.hero-meta{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 22px;margin-top:20px;font-size:12.5px;color:var(--faint)}
+.hero-meta span{display:inline-flex;align-items:center;gap:6px}
+.hero-meta i{width:4px;height:4px;border-radius:50%;background:var(--teal)}
+
+/* ============ 桌面预览 ============ */
+.desk-wrap{max-width:1080px;margin:0 auto}
+.desk{
+  position:relative;aspect-ratio:16/9;width:100%;border-radius:16px;overflow:hidden;
+  border:1px solid rgba(236,242,250,.14);
+  box-shadow:0 40px 100px -20px rgba(0,0,0,.85),0 0 0 1px rgba(0,0,0,.5),0 0 90px -30px rgba(86,160,138,.35);
+  background:#05080C;isolation:isolate;
+}
+.desk:fullscreen{width:100vw;height:100vh;border-radius:0;border:none;aspect-ratio:auto}
+.desk:fullscreen .scenes{position:absolute;inset:0}
+.scene{position:absolute;inset:0;opacity:0;transition:opacity .9s ease;pointer-events:none}
+.scene.active{opacity:1}
+.scene .wall-img{width:100%;height:100%;object-fit:cover;transform:scale(1.04);will-change:transform}
+.scene.active .wall-img{animation:kenburns 28s ease-in-out infinite alternate}
+@keyframes kenburns{0%{transform:scale(1.03) translate3d(0,0,0)}100%{transform:scale(1.11) translate3d(-1.6%,-1%,0)}}
+.paused .scene.active .wall-img,.paused .fx{animation-play-state:paused!important}
+.fx{position:absolute;inset:0;pointer-events:none;opacity:0}
+.scene.active .fx{opacity:1}
+/* 极光 */
+.fx-aurora{
+  background:linear-gradient(104deg,transparent 8%,rgba(96,255,205,.24) 30%,rgba(132,140,255,.2) 52%,rgba(96,255,205,.1) 68%,transparent 86%);
+  background-size:220% 100%;mix-blend-mode:screen;filter:blur(16px);
+  animation:auroraSweep 10s ease-in-out infinite alternate;
+}
+@keyframes auroraSweep{0%{background-position:0% 50%;opacity:.55}100%{background-position:100% 50%;opacity:.95}}
+/* 霓虹雨 */
+.fx-rain{
+  background-image:repeating-linear-gradient(104deg,transparent 0 7px,rgba(196,240,255,.16) 7px 8px,transparent 8px 15px);
+  background-size:160px 320px;mix-blend-mode:screen;
+  animation:rainFall .55s linear infinite;
+}
+@keyframes rainFall{0%{background-position:0 0}100%{background-position:-90px 320px}}
+.fx-neon{
+  background:radial-gradient(60% 50% at 24% 46%,rgba(64,240,255,.2),transparent 70%),radial-gradient(52% 46% at 78% 58%,rgba(255,72,190,.22),transparent 72%);
+  mix-blend-mode:screen;animation:neonPulse 4.2s ease-in-out infinite alternate;
+}
+@keyframes neonPulse{0%{opacity:.55}40%{opacity:.95}46%{opacity:.6}100%{opacity:1}}
+/* 星环 */
+.fx-ring{
+  background:radial-gradient(circle at 52% 38%,rgba(176,208,255,.34),transparent 44%);
+  mix-blend-mode:screen;animation:ringBreath 7s ease-in-out infinite alternate;
+}
+@keyframes ringBreath{0%{opacity:.4;transform:scale(.96)}100%{opacity:.95;transform:scale(1.05)}}
+/* 竹林雾 */
+.fx-fog{
+  background:radial-gradient(52% 40% at 30% 64%,rgba(230,255,236,.3),transparent 72%),radial-gradient(46% 36% at 70% 52%,rgba(210,250,230,.22),transparent 70%);
+  filter:blur(6px);animation:fogDrift 13s ease-in-out infinite alternate;
+}
+@keyframes fogDrift{0%{transform:translate3d(-4%,1%,0) scale(1.05);opacity:.45}100%{transform:translate3d(5%,-1%,0) scale(1.14);opacity:.9}}
+/* 沙丘热浪 */
+.fx-dune{
+  background:linear-gradient(100deg,transparent 30%,rgba(255,196,120,.24) 50%,transparent 70%);
+  background-size:240% 100%;mix-blend-mode:screen;animation:duneSweep 8s ease-in-out infinite alternate;
+}
+@keyframes duneSweep{0%{background-position:0% 0;opacity:.5}100%{background-position:100% 0;opacity:1}}
+/* 深海光柱 */
+.fx-sea{
+  background:repeating-linear-gradient(78deg,transparent 0 70px,rgba(150,226,255,.15) 70px 104px,transparent 104px 190px);
+  mix-blend-mode:screen;animation:seaSway 9s ease-in-out infinite alternate;transform-origin:50% 0;
+}
+@keyframes seaSway{0%{transform:skewX(-4deg) translateX(-2%);opacity:.45}100%{transform:skewX(4deg) translateX(2%);opacity:.95}}
+
+/* 桌面图标 */
+.desk-icons{position:absolute;top:7%;left:4%;display:grid;grid-template-columns:repeat(2,auto);gap:clamp(10px,2.4vw,26px) clamp(8px,1.8vw,20px);z-index:3}
+.dicon{display:flex;flex-direction:column;align-items:center;gap:6px;width:clamp(52px,5vw,72px)}
+.dicon .glyph{
+  width:clamp(28px,3.2vw,42px);height:clamp(28px,3.2vw,42px);border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(10,20,26,.42);border:1px solid rgba(255,255,255,.2);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  box-shadow:0 4px 12px rgba(0,0,0,.32);
+}
+.dicon .glyph svg{width:56%;height:56%;stroke:#EAF6F4;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dicon span{font-size:clamp(8px,0.9vw,11px);color:rgba(240,250,248,.9);text-shadow:0 1px 4px rgba(0,0,0,.9);white-space:nowrap}
+/* 桌面时钟 */
+.desk-clock{
+  position:absolute;top:7%;right:4.5%;z-index:3;text-align:right;
+  padding:clamp(10px,1.4vw,18px) clamp(12px,1.7vw,22px);border-radius:14px;
+  background:rgba(8,14,20,.32);border:1px solid rgba(255,255,255,.16);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 12px 34px rgba(0,0,0,.3);
+}
+.dc-time{font-family:var(--font-disp);font-weight:700;font-size:clamp(22px,3vw,40px);line-height:1;letter-spacing:.02em;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.dc-date{font-size:clamp(9px,1vw,12.5px);color:rgba(236,244,248,.82);margin-top:6px;letter-spacing:.04em}
+.dc-pill{
+  display:inline-flex;align-items:center;gap:5px;margin-top:9px;padding:3px 9px;border-radius:999px;
+  font-size:clamp(8px,.85vw,10.5px);color:#B8F5E2;background:rgba(86,160,138,.26);border:1px solid rgba(123,224,191,.34);letter-spacing:.04em;
+}
+.dc-pill i{width:5px;height:5px;border-radius:50%;background:#7BE0BF;box-shadow:0 0 8px #7BE0BF}
+/* 任务栏 */
+.taskbar{
+  position:absolute;left:0;right:0;bottom:0;height:clamp(38px,4.6vw,56px);z-index:4;
+  display:flex;align-items:center;justify-content:center;gap:clamp(8px,1vw,14px);
+  background:linear-gradient(180deg,rgba(10,16,22,.36),rgba(8,12,18,.66));
+  border-top:1px solid rgba(255,255,255,.12);
+  backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);
+}
+.tb-center{display:flex;align-items:center;gap:clamp(8px,1.1vw,16px)}
+.tb-ico{
+  width:clamp(24px,2.6vw,34px);height:clamp(24px,2.6vw,34px);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;transition:background .2s;
+}
+.tb-ico:hover{background:rgba(255,255,255,.12)}
+.tb-ico svg{width:56%;height:56%;stroke:#EAF4F8;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tb-ico.win svg{fill:#EAF4F8;stroke:none}
+.tb-ico.active-app{background:rgba(86,160,138,.3);box-shadow:inset 0 0 0 1px rgba(123,224,191,.4)}
+.tb-ico.active-app img{width:66%;height:66%;border-radius:4px}
+.tb-right{position:absolute;right:clamp(10px,1.6vw,22px);display:flex;align-items:center;gap:10px;font-size:clamp(9px,.95vw,12px);color:rgba(236,244,248,.9)}
+.tb-right svg{width:clamp(12px,1.2vw,15px);height:clamp(12px,1.2vw,15px);stroke:#EAF4F8;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* 预览控制条 */
+.desk-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:16px;flex-wrap:wrap}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap}
+.thumb{
+  display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:11px;
+  border:1px solid var(--line);background:rgba(16,24,33,.6);color:var(--dim);font-size:12.5px;
+  transition:border-color .2s,background .2s,color .2s,transform .2s;
+}
+.thumb img{width:46px;height:26px;object-fit:cover;border-radius:6px}
+.thumb:hover{color:var(--ink);border-color:rgba(236,242,250,.24);transform:translateY(-1px)}
+.thumb.active{border-color:rgba(123,224,191,.62);background:rgba(86,160,138,.16);color:var(--ink);box-shadow:0 0 0 3px rgba(86,160,138,.12)}
+.desk-ctrl{display:flex;gap:8px}
+.mini-btn{
+  display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;font-size:12.5px;color:var(--dim);
+  border:1px solid var(--line);background:rgba(16,24,33,.6);transition:color .2s,border-color .2s,background .2s;
+}
+.mini-btn:hover{color:var(--ink);border-color:rgba(236,242,250,.24);background:rgba(236,242,250,.06)}
+.mini-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.desk-hint{text-align:center;font-size:12px;color:var(--faint);margin-top:14px;letter-spacing:.02em}
+
+/* ============ 通用区块 ============ */
+.section{padding:92px 0}
+.sec-head{max-width:680px;margin-bottom:44px}
+.sec-head.center{margin-left:auto;margin-right:auto;text-align:center}
+.sec-tag{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:var(--font-disp);font-size:11.5px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--teal-hi);margin-bottom:14px;
+}
+.sec-tag::before{content:"";width:22px;height:1px;background:var(--teal-hi);opacity:.7}
+.sec-head.center .sec-tag::after{content:"";width:22px;height:1px;background:var(--teal-hi);opacity:.7}
+.sec-head h2{font-size:clamp(26px,3.4vw,40px);line-height:1.26;font-weight:900;letter-spacing:-.01em}
+.sec-head p{color:var(--dim);margin-top:14px;font-size:15px}
+
+/* 数据条 */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line-soft);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-top:76px}
+.stat{background:rgba(10,16,23,.86);padding:26px 24px}
+.stat b{display:block;font-family:var(--font-disp);font-weight:700;font-size:clamp(22px,2.5vw,30px);color:var(--ink);line-height:1.2}
+.stat b span{font-size:.55em;font-weight:500;color:var(--dim);margin-left:4px;font-family:var(--font-body)}
+.stat p{font-size:12.5px;color:var(--dim);margin-top:6px}
+
+/* 三种壁纸 */
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.type-card{
+  border:1px solid var(--line);border-radius:var(--radius);background:var(--card);overflow:hidden;
+  display:flex;flex-direction:column;transition:transform .3s,border-color .3s,box-shadow .3s;
+}
+.type-card:hover{transform:translateY(-4px);border-color:rgba(123,224,191,.34);box-shadow:0 24px 60px -24px rgba(0,0,0,.8)}
+.type-vis{height:224px;position:relative;overflow:hidden;background:#0A1218;border-bottom:1px solid var(--line-soft)}
+.type-body{padding:22px 24px 26px;flex:1;display:flex;flex-direction:column}
+.type-body .tt{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.type-body .tt i{
+  width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:rgba(86,160,138,.16);border:1px solid rgba(123,224,191,.26);
+}
+.type-body .tt svg{width:15px;height:15px;stroke:var(--teal-hi);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.type-body h3{font-size:18px;font-weight:700}
+.type-body p{font-size:13.5px;color:var(--dim);line-height:1.75}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.chip{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--dim);background:rgba(236,242,250,.03);letter-spacing:.02em}
+.chip.tone{border-color:rgba(123,224,191,.28);color:var(--teal-hi);background:rgba(86,160,138,.1)}
+
+/* 图片演示：适配模式 */
+.fit-demo{position:absolute;inset:0;display:flex;flex-direction:column}
+.fit-stage{position:relative;flex:1;overflow:hidden;background:#05090D}
+.fit-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:object-fit .35s,transform .35s,inset .35s;transform:none}
+.fit-stage img.fit-contain{object-fit:contain;background:#05090D}
+.fit-stage img.fit-fill{object-fit:fill}
+.fit-stage img.fit-center{object-fit:none;width:auto;height:auto;max-width:none;inset:50% auto auto 50%;transform:translate(-50%,-50%) scale(.42)}
+.fit-controls{display:flex;gap:5px;padding:9px 10px;background:rgba(9,14,20,.9);border-top:1px solid var(--line-soft);justify-content:center}
+.fit-controls button{font-size:11px;padding:3px 9px;border-radius:7px;color:var(--dim);border:1px solid transparent;transition:.2s}
+.fit-controls button:hover{color:var(--ink)}
+.fit-controls button.on{color:#06120E;background:var(--teal-hi);font-weight:500}
+
+/* HTML 演示 */
+.html-demo{position:absolute;inset:0;background:radial-gradient(circle at 30% 30%,#123a3a,#07131c 60%);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.html-demo .orb{position:absolute;width:190px;height:190px;border-radius:50%;background:conic-gradient(from 0deg,#56A08A,#6F93CD,#9BEBD2,#56A08A);filter:blur(26px);opacity:.75;animation:orbSpin 9s linear infinite}
+.html-demo .orb.b{width:120px;height:120px;right:12%;bottom:10%;animation-duration:13s;animation-direction:reverse;opacity:.55}
+@keyframes orbSpin{to{transform:rotate(360deg) scale(1.08)}}
+.html-demo .codecard{
+  position:relative;z-index:2;padding:14px 18px;border-radius:12px;background:rgba(6,12,16,.62);border:1px solid rgba(255,255,255,.14);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;line-height:1.8;color:#C8D6E2;text-align:left;
+}
+.html-demo .codecard b{color:#7BE0BF;font-weight:500}
+.html-demo .codecard .k{color:#8FB2E8}
+.html-demo .liveclock{font-family:var(--font-disp);font-size:26px;font-weight:700;color:#EAF7F2;letter-spacing:.04em;line-height:1.2}
+.html-demo .codecard small{font-size:9.5px;color:#7E93A6;letter-spacing:.08em}
+
+/* 视频演示 */
+.video-demo{position:absolute;inset:0}
+.video-demo img{width:100%;height:100%;object-fit:cover;animation:kenburns 20s ease-in-out infinite alternate}
+.video-demo .vgrad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1) 30%,rgba(3,8,12,.86) 100%)}
+.video-demo .play{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:rgba(8,14,20,.55);border:1px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.video-demo .play svg{width:16px;height:16px;fill:#EAF6F4;margin-left:2px}
+.video-demo .vbar{position:absolute;left:14px;right:14px;bottom:12px}
+.video-demo .vtrack{height:3px;border-radius:2px;background:rgba(255,255,255,.24);overflow:hidden}
+.video-demo .vtrack i{display:block;height:100%;width:38%;background:var(--teal-hi);border-radius:2px;animation:progress 12s linear infinite}
+@keyframes progress{0%{width:8%}100%{width:100%}}
+.video-demo .vmeta{display:flex;justify-content:space-between;font-size:10px;color:rgba(236,244,248,.84);margin-top:6px;font-family:var(--font-disp);letter-spacing:.04em}
+
+/* ============ 软件界面演示 ============ */
+.studio-wrap{position:relative}
+.mock{
+  --m-base:#121316;--m-panel:#17181C;--m-accent:#8A95A6;--m-dim:.32;
+  position:relative;border-radius:20px;overflow:hidden;border:1px solid rgba(236,242,250,.14);
+  background:var(--m-base);box-shadow:0 40px 100px -24px rgba(0,0,0,.9),0 0 0 1px rgba(0,0,0,.5);
+  transition:background .4s;
+}
+.mock-bgs{position:absolute;inset:0;z-index:0}
+.mock-bgs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease}
+.mock-dim{position:absolute;inset:0;z-index:1;background:#000;opacity:var(--m-dim);transition:opacity .4s}
+.mock[data-theme="rock"]{--m-base:#121316;--m-panel:#17181C;--m-accent:#8A95A6;--m-dim:.32}
+.mock[data-theme="sea"]{--m-base:#0D1219;--m-panel:#121821;--m-accent:#6F93CD;--m-dim:.32}
+.mock[data-theme="pine"]{--m-base:#0E1413;--m-panel:#131A18;--m-accent:#68A089;--m-dim:.34}
+.mock[data-theme="sand"]{--m-base:#141110;--m-panel:#1A1614;--m-accent:#BD875E;--m-dim:.36}
+.mock[data-theme="paper"]{--m-base:#161513;--m-panel:#1B1A17;--m-accent:#A9997A;--m-dim:.4}
+.mock[data-theme="rock"] .mb-rock,.mock[data-theme="sea"] .mb-sea,.mock[data-theme="pine"] .mb-pine,.mock[data-theme="sand"] .mb-sand,.mock[data-theme="paper"] .mb-paper{opacity:1}
+.mock-win{position:relative;z-index:2;display:grid;grid-template-columns:208px 1fr;min-height:560px}
+.mock-side{
+  padding:18px 14px;border-right:1px solid rgba(255,255,255,.07);
+  background:color-mix(in srgb,var(--m-panel) 78%,transparent);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);display:flex;flex-direction:column;gap:4px;
+}
+.ms-brand{display:flex;align-items:center;gap:9px;padding:4px 8px 16px}
+.ms-brand img{width:26px;height:26px;border-radius:6px}
+.ms-brand b{font-size:13px;font-weight:700;display:block;line-height:1.2}
+.ms-brand small{font-size:9.5px;color:rgba(236,242,250,.48);letter-spacing:.05em}
+.ms-label{font-size:9.5px;letter-spacing:.14em;color:rgba(236,242,250,.36);padding:10px 10px 4px;text-transform:uppercase}
+.ms-item{
+  display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:9px 10px;border-radius:9px;
+  font-size:12.5px;color:rgba(236,242,250,.68);transition:background .2s,color .2s;
+}
+.ms-item svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ms-item:hover{background:rgba(255,255,255,.06);color:#F2F7FB}
+.ms-item.active{
+  background:color-mix(in srgb,var(--m-accent) 26%,transparent);
+  color:#F4FAFF;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--m-accent) 46%,transparent);
+}
+.ms-note{margin-top:auto;padding:12px 10px 2px;font-size:10px;color:rgba(236,242,250,.4);line-height:1.7}
+.mock-main{padding:20px 22px 24px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.mm-top{display:flex;align-items:center;gap:12px}
+.mm-title{font-size:15px;font-weight:700}
+.mm-sub{font-size:11px;color:rgba(236,242,250,.5);margin-top:2px}
+.mm-search{
+  margin-left:auto;display:flex;align-items:center;gap:7px;width:190px;padding:7px 12px;border-radius:9px;
+  background:rgba(8,12,16,.4);border:1px solid rgba(255,255,255,.09);font-size:11.5px;color:rgba(236,242,250,.4);
+}
+.mm-search svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.8}
+.mm-dots{display:flex;gap:6px;margin-left:6px}
+.mm-dots i{width:8px;height:8px;border-radius:50%;background:rgba(236,242,250,.22)}
+.mm-page{display:none;animation:pageIn .32s ease}
+.mm-page.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* 壁纸库页 */
+.lib-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.lib-tab{font-size:11px;padding:4px 11px;border-radius:999px;color:rgba(236,242,250,.62);border:1px solid rgba(255,255,255,.08);transition:.2s}
+.lib-tab:hover{color:#fff}
+.lib-tab.on{background:color-mix(in srgb,var(--m-accent) 30%,transparent);border-color:color-mix(in srgb,var(--m-accent) 55%,transparent);color:#fff}
+.lib-count{margin-left:auto;font-size:10.5px;color:rgba(236,242,250,.42)}
+.lib-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lib-card{
+  position:relative;border-radius:11px;overflow:hidden;border:1px solid rgba(255,255,255,.08);background:rgba(8,12,16,.42);
+  text-align:left;transition:transform .25s,border-color .25s,box-shadow .25s;cursor:pointer;
+}
+.lib-card:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.24)}
+.lib-card img{width:100%;height:92px;object-fit:cover;display:block}
+.lib-card .lc-body{padding:7px 10px 8px;display:flex;align-items:center;gap:6px}
+.lib-card .lc-body b{font-size:11.5px;font-weight:500;color:#F0F6FA}
+.lib-card .lc-body span{font-size:9.5px;color:rgba(236,242,250,.46);margin-left:auto}
+.lib-card.selected{border-color:color-mix(in srgb,var(--m-accent) 70%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--m-accent) 26%,transparent)}
+.lib-card.selected::after{
+  content:"当前壁纸";position:absolute;top:7px;left:7px;font-size:9px;padding:2px 7px;border-radius:999px;
+  background:var(--m-accent);color:#0B1116;font-weight:600;letter-spacing:.02em;
+}
+.mock-toast{
+  position:absolute;right:22px;bottom:22px;z-index:5;padding:9px 16px;border-radius:10px;font-size:12px;
+  background:rgba(8,14,18,.9);border:1px solid color-mix(in srgb,var(--m-accent) 55%,transparent);color:#F2FAF8;
+  opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s;pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.5);
+}
+.mock-toast.show{opacity:1;transform:none}
+
+/* AI 页 */
+.ai-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px}
+.ai-panel{background:rgba(8,12,16,.42);border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:15px}
+.ai-panel h4{font-size:12px;font-weight:600;color:rgba(236,242,250,.86);margin-bottom:9px;display:flex;align-items:center;gap:7px}
+.ai-panel h4 span{font-size:9.5px;color:rgba(236,242,250,.42);font-weight:400;margin-left:auto}
+.ai-input{
+  width:100%;min-height:92px;resize:none;border-radius:10px;padding:10px 12px;font-family:inherit;font-size:12.5px;line-height:1.7;
+  background:rgba(4,8,11,.56);border:1px solid rgba(255,255,255,.1);color:#EEF5F9;outline:none;transition:border-color .2s;
+}
+.ai-input:focus{border-color:color-mix(in srgb,var(--m-accent) 62%,transparent)}
+.ai-input::placeholder{color:rgba(236,242,250,.32)}
+.ai-quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.ai-quick button{font-size:10.5px;padding:4px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.1);color:rgba(236,242,250,.62);transition:.2s}
+.ai-quick button:hover{color:#fff;border-color:color-mix(in srgb,var(--m-accent) 55%,transparent);background:color-mix(in srgb,var(--m-accent) 16%,transparent)}
+.ai-row{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.ai-model{font-size:10.5px;color:rgba(236,242,250,.54);padding:5px 10px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}
+.ai-go{
+  margin-left:auto;padding:9px 20px;border-radius:10px;font-size:12.5px;font-weight:600;color:#07110E;
+  background:var(--m-accent);transition:filter .2s,transform .2s;
+}
+.ai-go:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.ai-go:disabled{opacity:.55;cursor:default;transform:none}
+.ai-progress{height:4px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:12px;opacity:0;transition:opacity .2s}
+.ai-progress.show{opacity:1}
+.ai-progress i{display:block;height:100%;width:0;background:var(--m-accent);border-radius:3px;transition:width .25s linear}
+.ai-result{position:relative;height:168px;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.09);background:rgba(4,8,11,.6);display:flex;align-items:center;justify-content:center}
+.ai-result > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
+.ai-result .ar-empty{font-size:11px;color:rgba(236,242,250,.36);text-align:center;line-height:1.8;padding:0 18px}
+.ai-result.has .ar-empty{display:none}
+.ai-result[data-res="aurora"] .res-aurora,.ai-result[data-res="neon"] .res-neon,.ai-result[data-res="ring"] .res-ring,.ai-result[data-res="bamboo"] .res-bamboo,.ai-result[data-res="dune"] .res-dune,.ai-result[data-res="deepsea"] .res-deepsea{opacity:1}
+.ai-result .ar-tag{position:absolute;left:9px;bottom:9px;z-index:2;font-size:10px;padding:3px 9px;border-radius:999px;background:rgba(6,10,14,.72);border:1px solid rgba(255,255,255,.14);color:#EAF5F8;opacity:0;transition:opacity .4s}
+.ai-result.has .ar-tag{opacity:1}
+.ai-log{margin-top:10px;display:flex;flex-direction:column;gap:5px;font-size:10.5px;color:rgba(236,242,250,.48);min-height:18px}
+.ai-log div{display:flex;gap:8px}
+.ai-log b{color:rgba(236,242,250,.76);font-weight:500}
+
+/* 设置页 */
+.set-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+.theme-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.theme-card{position:relative;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.1);aspect-ratio:4/3;transition:transform .2s,border-color .2s;cursor:pointer;padding:0}
+.theme-card img{width:100%;height:100%;object-fit:cover}
+.theme-card span{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 5px;font-size:10.5px;color:#F0F6FA;background:linear-gradient(transparent,rgba(0,0,0,.78));text-align:left}
+.theme-card:hover{transform:translateY(-2px)}
+.theme-card.on{border-color:var(--m-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--m-accent) 34%,transparent)}
+.theme-card.on::before{content:"";position:absolute;top:6px;right:6px;width:14px;height:14px;border-radius:50%;background:var(--m-accent);box-shadow:0 0 0 3px rgba(0,0,0,.35);z-index:2}
+.accent-row{display:flex;align-items:center;gap:9px;margin-top:13px;flex-wrap:wrap}
+.accent-row small{font-size:10.5px;color:rgba(236,242,250,.5);margin-right:2px}
+.accent-dot{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.18);transition:transform .2s,border-color .2s;padding:0}
+.accent-dot:hover{transform:scale(1.12)}
+.accent-dot.on{border-color:#fff}
+.set-toggles{display:flex;flex-direction:column;gap:2px}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.06)}
+.tg:last-child{border-bottom:none}
+.tg b{display:block;font-size:12px;font-weight:500;color:#EEF5F9}
+.tg small{display:block;font-size:10px;color:rgba(236,242,250,.44);margin-top:1px;line-height:1.5}
+.switch{position:relative;width:36px;height:20px;border-radius:999px;background:rgba(255,255,255,.14);flex:none;transition:background .2s;cursor:pointer}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#EAF3F9;transition:transform .2s}
+.switch[aria-checked="true"]{background:var(--m-accent)}
+.switch[aria-checked="true"]::after{transform:translateX(16px)}
+.mock-hint{text-align:center;font-size:12px;color:var(--faint);margin-top:14px}
+.mock-hint kbd{font-family:var(--font-disp);font-size:10.5px;padding:1px 6px;border-radius:5px;border:1px solid var(--line);background:rgba(236,242,250,.05);color:var(--dim)}
+
+/* ============ 壁纸画廊 ============ */
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.gcard{
+  position:relative;border-radius:15px;overflow:hidden;border:1px solid var(--line);background:#080D12;aspect-ratio:16/10;
+  transition:transform .35s,border-color .3s,box-shadow .35s;
+}
+.gcard:hover{transform:translateY(-4px);border-color:rgba(123,224,191,.4);box-shadow:0 26px 60px -22px rgba(0,0,0,.9)}
+.gcard img{width:100%;height:100%;object-fit:cover;transition:transform .7s ease}
+.gcard:hover img{transform:scale(1.06)}
+.gcard .gmeta{position:absolute;left:0;right:0;bottom:0;padding:34px 16px 13px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;background:linear-gradient(transparent,rgba(3,7,10,.86))}
+.gcard .gmeta b{font-size:14px;font-weight:500}
+.gcard .gmeta span{font-size:10.5px;padding:3px 9px;border-radius:999px;background:rgba(8,14,18,.6);border:1px solid rgba(255,255,255,.14);color:rgba(236,244,248,.84);white-space:nowrap}
+.gnote{text-align:center;font-size:12.5px;color:var(--faint);margin-top:22px}
+
+/* ============ 下载 ============ */
+.download{
+  position:relative;border-radius:24px;overflow:hidden;border:1px solid rgba(123,224,191,.24);
+  background:
+    radial-gradient(600px 300px at 12% 0%,rgba(86,160,138,.28),transparent 70%),
+    radial-gradient(520px 300px at 92% 100%,rgba(111,147,205,.24),transparent 70%),
+    rgba(12,20,28,.86);
+  padding:52px 48px;display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center;
+}
+.dl-left{display:flex;gap:20px;align-items:flex-start}
+.dl-icon{width:78px;height:78px;border-radius:18px;flex:none;box-shadow:0 14px 34px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.14)}
+.dl-left h2{font-size:clamp(24px,2.8vw,34px);font-weight:900;line-height:1.25;margin-bottom:10px}
+.dl-left p{font-size:14px;color:var(--dim);max-width:480px}
+.dl-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.dl-right{display:flex;flex-direction:column;gap:10px}
+.dl-btn{
+  display:flex;align-items:center;gap:14px;padding:15px 20px;border-radius:14px;text-align:left;
+  transition:transform .2s,box-shadow .2s,background .2s,border-color .2s;
+}
+.dl-btn svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dl-btn b{display:block;font-size:15px;font-weight:600;line-height:1.3}
+.dl-btn small{display:block;font-size:11.5px;opacity:.72;margin-top:2px}
+.dl-btn.primary{background:linear-gradient(135deg,#66C1A1,#3F927C);color:#04110C;box-shadow:0 14px 36px rgba(86,160,138,.34)}
+.dl-btn.primary:hover{transform:translateY(-2px);box-shadow:0 20px 44px rgba(86,160,138,.46)}
+.dl-btn.secondary{border:1px solid var(--line);background:rgba(236,242,250,.04);color:var(--ink)}
+.dl-btn.secondary:hover{background:rgba(236,242,250,.09);border-color:rgba(236,242,250,.24);transform:translateY(-1px)}
+.dl-note{font-size:11.5px;color:var(--faint);line-height:1.7;margin-top:4px}
+.dl-note a{color:var(--teal-hi);border-bottom:1px dashed rgba(123,224,191,.4)}
+
+/* ============ FAQ ============ */
+.faq{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.faq details{
+  border:1px solid var(--line);border-radius:14px;background:rgba(13,20,28,.66);overflow:hidden;transition:border-color .25s,background .25s;
+}
+.faq details[open]{border-color:rgba(123,224,191,.3);background:rgba(15,24,33,.82)}
+.faq summary{
+  list-style:none;cursor:pointer;padding:18px 22px;display:flex;align-items:center;gap:14px;font-size:15px;font-weight:500;color:var(--ink);
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary .plus{width:20px;height:20px;border-radius:50%;border:1px solid var(--line);position:relative;flex:none;margin-left:auto;transition:transform .25s,border-color .25s,background .25s}
+.faq summary .plus::before,.faq summary .plus::after{content:"";position:absolute;left:50%;top:50%;background:var(--teal-hi);transform:translate(-50%,-50%);transition:opacity .2s}
+.faq summary .plus::before{width:9px;height:1.5px}
+.faq summary .plus::after{width:1.5px;height:9px}
+.faq details[open] summary .plus{background:rgba(86,160,138,.22);border-color:rgba(123,224,191,.4)}
+.faq details[open] summary .plus::after{opacity:0}
+.faq .ans{padding:0 22px 20px 22px;font-size:13.5px;color:var(--dim);line-height:1.85}
+.faq .ans code{font-family:ui-monospace,Consolas,monospace;font-size:12px;padding:1px 6px;border-radius:5px;background:rgba(236,242,250,.07);color:#CFE0EC}
+
+/* ============ 页脚 ============ */
+footer{position:relative;z-index:2;border-top:1px solid var(--line-soft);padding:46px 0 36px;margin-top:30px}
+.foot{display:flex;align-items:flex-start;justify-content:space-between;gap:30px;flex-wrap:wrap}
+.foot-brand{display:flex;gap:12px;align-items:center}
+.foot-brand img{width:36px;height:36px;border-radius:8px}
+.foot-brand b{font-family:var(--font-disp);font-size:15px;display:block}
+.foot-brand small{font-size:11.5px;color:var(--faint)}
+.foot-links{display:flex;gap:8px 22px;flex-wrap:wrap;font-size:13px;color:var(--dim)}
+.foot-links a:hover{color:var(--teal-hi)}
+.foot-bottom{width:100%;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--faint);padding-top:22px;border-top:1px solid var(--line-soft);margin-top:24px}
+
+/* 入场动画：默认可见，滚动进入视口时再播放，避免未触发时内容不可见 */
+.reveal.in{animation:riseIn .7s ease both}
+@keyframes riseIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* ============ 响应式 ============ */
+@media (max-width:1000px){
+  .types{grid-template-columns:1fr;max-width:560px;margin:0 auto}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .gallery{grid-template-columns:repeat(2,1fr)}
+  .download{grid-template-columns:1fr;padding:38px 30px}
+  .mock-win{grid-template-columns:172px 1fr}
+  .ai-grid,.set-grid{grid-template-columns:1fr}
+  .theme-cards{grid-template-columns:repeat(5,1fr)}
+}
+@media (max-width:760px){
+  .nav-links{display:none}
+  .nav-burger{display:flex}
+  .nav-links.open{
+    display:flex;position:absolute;top:66px;left:14px;right:14px;flex-direction:column;align-items:stretch;gap:4px;
+    padding:12px;border-radius:16px;background:rgba(8,13,19,.96);border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.7);
+  }
+  .nav-links.open .nav-dl{margin:6px 0 0;text-align:center}
+  .hero{padding:104px 0 30px}
+  .desk-icons{grid-template-columns:repeat(2,auto)}
+  .desk-clock{padding:8px 10px}
+  .gallery{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .mock-win{grid-template-columns:1fr}
+  .mock-side{flex-direction:row;overflow-x:auto;border-right:none;border-bottom:1px solid rgba(255,255,255,.07);padding:10px;gap:4px;align-items:center}
+  .ms-brand,.ms-label,.ms-note{display:none}
+  .ms-item{white-space:nowrap;width:auto;padding:7px 12px}
+  .lib-grid{grid-template-columns:repeat(2,1fr)}
+  .theme-cards{grid-template-columns:repeat(3,1fr)}
+  .deck-bar{}
+  .dl-left{flex-direction:column}
+  .section{padding:66px 0}
+  .download{padding:30px 22px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== 导航 ===== -->
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top">
+      <img src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/icon-wallpaper.png" alt="WildCode Wallpaper 图标">
+      WildCode <small>WALLPAPER</small>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#types">三种壁纸</a>
+      <a href="#studio">软件界面</a>
+      <a href="#gallery">壁纸示例</a>
+      <a href="#download">下载</a>
+      <a href="#faq">常见问题</a>
+      <a class="nav-gh" href="https://github.com/KBrown102/wildcode-wallpaper" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.75 2.69 1.25 3.34.95.1-.74.4-1.25.72-1.53-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.05 11.05 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.77 1.05.77 2.12 0 1.53-.01 2.76-.01 3.14 0 .3.2.66.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+        GitHub
+      </a>
+      <a class="nav-dl" href="#download">免费下载</a>
+    </div>
+    <button class="nav-burger" id="navBurger" aria-label="打开菜单"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- ===== Hero ===== -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-head">
+      <span class="kicker"><i></i>WildCode Wallpaper · Windows 桌面壁纸</span>
+      <h1>把 AI 生成的东西，<br><em>直接铺到桌面上</em></h1>
+      <p class="hero-sub">图片、整页 HTML 动态页面、视频，都是一张壁纸。壁纸库存本机，AI 接口自己配，桌面长什么样由你说了算。</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#download">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>
+          免费下载 Windows 版
+        </a>
+        <a class="btn btn-ghost" href="#studio">看看软件长什么样</a>
+      </div>
+      <div class="hero-meta">
+        <span><i></i>v0.3.2</span>
+        <span><i></i>Windows 10 / 11 x64</span>
+        <span><i></i>安装版 / 便携版</span>
+        <span><i></i>数据只存本机</span>
+      </div>
+    </div>
+
+    <!-- 实时桌面预览 -->
+    <div class="desk-wrap">
+      <div class="desk" id="desk">
+        <div class="scenes" id="scenes">
+          <div class="scene active" data-wall="aurora">
+            <img class="wall-img" src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/wall-aurora.jpg" alt="极光雪岭壁纸预览" draggable="false">
+            <div class="fx fx-aurora"></div>
+          </div>
+          <div class="scene" data-wall="neon">
+            <img class="wall-img" src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/wall-neon.jpg" alt="霓虹雨夜壁纸预览" draggable="false">
+            <div class="fx fx-rain"></div>
+            <div class="fx fx-neon"></div>
+          </div>
+          <div class="scene" data-wall="ring">
+            <img class="wall-img" src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/wall-ring.jpg" alt="星环轨道壁纸预览" draggable="false">
+            <div class="fx fx-ring"></div>
+          </div>
+          <div class="scene" data-wall="deepsea">
+            <img class="wall-img" src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/wall-deepsea.jpg" alt="深海光柱壁纸预览" draggable="false">
+            <div class="fx fx-sea"></div>
+          </div>
+        </div>
+
+        <!-- 桌面图标 -->
+        <div class="desk-icons" aria-hidden="true">
+          <div class="dicon"><span class="glyph"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span><span>此电脑</span></div>
+          <div class="dicon"><span class="glyph"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></span><span>回收站</span></div>
+          <div class="dicon"><span class="glyph"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></span><span>项目</span></div>
+          <div class="dicon"><span class="glyph"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-6 6"/></svg></span><span>设计稿</span></div>
+          <div class="dicon"><span class="glyph"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><span>浏览器</span></div>
+          <div class="dicon"><span class="glyph"><svg viewBox="0 0 24 24"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span><span>音乐</span></div>
+        </div>
+
+        <!-- 桌面时钟 -->
+        <div class="desk-clock" aria-hidden="true">
+          <div class="dc-time" id="dcTime">20:06</div>
+          <div class="dc-date" id="dcDate">12月23日 星期三</div>
+          <div class="dc-pill"><i></i>桌面壁纸 · 实时渲染</div>
+        </div>
+
+        <!-- 任务栏 -->
+        <div class="taskbar" aria-hidden="true">
+          <div class="tb-center">
+            <span class="tb-ico win"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg></span>
+            <span class="tb-ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2"/></svg></span>
+            <span class="tb-ico"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></span>
+            <span class="tb-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            <span class="tb-ico active-app"><img src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/icon-wallpaper.png" alt=""></span>
+          </div>
+          <div class="tb-right">
+            <svg viewBox="0 0 24 24"><path d="M4 9c5-4 11-4 16 0M7 13c3-2.5 7-2.5 10 0M10 17c1.3-1 2.7-1 4 0"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M5 13v-1a7 7 0 0 1 14 0v1M3 15h3v5H4a1 1 0 0 1-1-1zM21 15h-3v5h2a1 1 0 0 0 1-1z"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10zM16 9a4 4 0 0 1 0 6"/></svg>
+            <span id="tbClock">20:06</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 缩略图与控制 -->
+      <div class="desk-bar">
+        <div class="thumbs" id="thumbs" role="tablist" aria-label="切换壁纸">
+          <button class="thumb active" data-wall="aurora" role="tab" aria-selected="true"><img src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/wall-aurora.jpg" alt=""><span>极光雪岭</span></button>
+          <button class="thumb" data-wall="neon" role="tab" aria-selected="false"><img src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/wall-neon.jpg" alt=""><span>霓虹雨夜</span></button>
+          <button class="thumb" data-wall="ring" role="tab" aria-selected="false"><img src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/wall-ring.jpg" alt=""><span>星环轨道</span></button>
+          <button class="thumb" data-wall="deepsea" role="tab" aria-selected="false"><img src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/wall-deepsea.jpg" alt=""><span>深海光柱</span></button>
+        </div>
+        <div class="desk-ctrl">
+          <button class="mini-btn" id="pauseBtn" aria-pressed="false">
+            <svg viewBox="0 0 24 24" id="pauseIcon"><path d="M8 5v14M16 5v14"/></svg>
+            <span id="pauseText">暂停动态</span>
+          </button>
+          <button class="mini-btn" id="fsBtn">
+            <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+            全屏预览
+          </button>
+        </div>
+      </div>
+      <p class="desk-hint">点击缩略图或按 <kbd>←</kbd> <kbd>→</kbd> 切换正在播放的壁纸 · 画面为网页实时渲染演示</p>
+    </div>
+  </div>
+</header>
+
+<!-- ===== 数据条 ===== -->
+<section class="wrap" style="padding-top:20px">
+  <div class="stats reveal">
+    <div class="stat"><b>3<span>种</span></b><p>图片 / HTML 动态页面 / 视频，统一进一个壁纸库</p></div>
+    <div class="stat"><b>5<span>种</span></b><p>填充、适应、拉伸、平铺、居中，显示风格随手切</p></div>
+    <div class="stat"><b>5<span>套</span></b><p>岩灰、暮海、松风、砂野、墨笺主题包，各带一张背景</p></div>
+    <div class="stat"><b>0<span>上传</span></b><p>壁纸库存本机 SQLite，API Key 只写本机 AppData</p></div>
+  </div>
+</section>
+
+<!-- ===== 三种壁纸 ===== -->
+<section class="section" id="types">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-tag">Three kinds of wallpaper</span>
+      <h2>一张桌面，装得下三种壁纸</h2>
+      <p>不是只能换张图。WildCode Wallpaper 把图片、网页和视频放进同一个壁纸库，用哪个都行。</p>
+    </div>
+    <div class="types">
+      <!-- 图片 -->
+      <article class="type-card reveal">
+        <div class="type-vis">
+          <div class="fit-demo">
+            <div class="fit-stage">
+              <img id="fitImg" class="fit-cover" src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/wall-aurora.jpg" alt="图片壁纸适配演示">
+            </div>
+            <div class="fit-controls" id="fitControls">
+              <button class="on" data-fit="cover">填充</button>
+              <button data-fit="contain">适应</button>
+              <button data-fit="fill">拉伸</button>
+              <button data-fit="center">居中</button>
+            </div>
+          </div>
+        </div>
+        <div class="type-body">
+          <div class="tt"><i><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-6 6"/></svg></i><h3>图片壁纸</h3></div>
+          <p>常见的 jpg、png、webp 拖进来就能用。点上面的按钮试试：同一张图在「填充 / 适应 / 拉伸 / 居中 / 平铺」下的区别，客户端里是同一个下拉框。</p>
+          <div class="chips"><span class="chip tone">5 种显示风格</span><span class="chip">缩略图预览</span><span class="chip">标签 · 收藏 · 搜索</span></div>
+        </div>
+      </article>
+      <!-- HTML 动态壁纸 -->
+      <article class="type-card reveal">
+        <div class="type-vis">
+          <div class="html-demo">
+            <div class="orb"></div><div class="orb b"></div>
+            <div class="codecard">
+              <small>index.html · LIVE</small>
+              <div class="liveclock" id="htmlClock">20:06:08</div>
+              <div><b>&lt;canvas&gt;</b> <span class="k">particles</span> <b>/&gt;</b>　<b>不是截图</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="type-body">
+          <div class="tt"><i><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg></i><h3>HTML 动态壁纸</h3></div>
+          <p>把完整的 HTML / CSS / JS 页面渲染到桌面图标后面的那一层（WorkerW），和桌面图标共存。能动的、能响应鼠标的网页都行，不是录屏，也不是截图。</p>
+          <div class="chips"><span class="chip tone">整页渲染 · 可交互</span><span class="chip">HTML 目录直接导入</span><span class="chip">也能当窗口皮肤</span></div>
+        </div>
+      </article>
+      <!-- 视频壁纸 -->
+      <article class="type-card reveal">
+        <div class="type-vis">
+          <div class="video-demo">
+            <img src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/wall-deepsea.jpg" alt="视频壁纸演示">
+            <div class="vgrad"></div>
+            <div class="play"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></div>
+            <div class="vbar">
+              <div class="vtrack"><i></i></div>
+              <div class="vmeta"><span>deepsea_loop.mp4</span><span>循环播放</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="type-body">
+          <div class="tt"><i><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg></i><h3>视频壁纸</h3></div>
+          <p>mp4、webm、avi、mov、mkv 直接当壁纸，导入时自动抽一帧做缩略图。视频文件留在本地，不走任何转码服务。</p>
+          <div class="chips"><span class="chip tone">自动抽帧</span><span class="chip">mp4 / webm / avi / mov / mkv</span></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 软件界面演示 ===== -->
+<section class="section" id="studio" style="padding-top:40px">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-tag">Inside the app</span>
+      <h2>软件本身，也能换一身皮肤</h2>
+      <p>左边是导航，右边是内容。点点看：壁纸库、AI 生成、设置里的五套主题包和强调色都能在下面直接试。</p>
+    </div>
+
+    <div class="studio-wrap reveal">
+      <div class="mock" id="mock" data-theme="rock">
+        <!-- 主题自带背景 -->
+        <div class="mock-bgs" aria-hidden="true">
+          <img class="mb-rock" src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/theme-rock.jpg" alt="">
+          <img class="mb-sea" src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/theme-sea.jpg" alt="">
+          <img class="mb-pine" src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/theme-pine.jpg" alt="">
+          <img class="mb-sand" src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/theme-sand.jpg" alt="">
+          <img class="mb-paper" src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/theme-paper.jpg" alt="">
+          <div class="mock-dim"></div>
+        </div>
+
+        <div class="mock-win">
+          <!-- 侧边栏 -->
+          <aside class="mock-side">
+            <div class="ms-brand">
+              <img src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/icon-wallpaper.png" alt="">
+              <div><b>WildCode</b><small>Wallpaper v0.3.2</small></div>
+            </div>
+            <div class="ms-label">壁纸</div>
+            <button class="ms-item active" data-page="library">
+              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/></svg>壁纸库
+            </button>
+            <button class="ms-item" data-page="ai">
+              <svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>AI 生成
+            </button>
+            <button class="ms-item" data-page="library" data-toast="收藏夹里目前有 3 张壁纸（演示）">
+              <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>收藏
+            </button>
+            <button class="ms-item" data-page="ai" data-toast="生成历史会记录每次的提示词、模型和结果">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>生成历史
+            </button>
+            <div class="ms-label">系统</div>
+            <button class="ms-item" data-page="settings">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.5 1z"/></svg>设置
+            </button>
+            <div class="ms-note">界面演示：布局与功能对应真实客户端，数据为示意。</div>
+          </aside>
+
+          <!-- 主内容 -->
+          <main class="mock-main">
+            <div class="mm-top">
+              <div>
+                <div class="mm-title" id="mmTitle">壁纸库</div>
+                <div class="mm-sub" id="mmSub">6 张示例 · 当前壁纸：极光雪岭</div>
+              </div>
+              <div class="mm-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2"/></svg>搜索壁纸、标签</div>
+              <div class="mm-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            </div>
+
+            <!-- 页：壁纸库 -->
+            <div class="mm-page active" data-page="library">
+              <div class="lib-toolbar">
+                <button class="lib-tab on" data-filter="all">全部</button>
+                <button class="lib-tab" data-filter="img">图片</button>
+                <button class="lib-tab" data-filter="html">HTML</button>
+                <button class="lib-tab" data-filter="video">视频</button>
+                <span class="lib-count" id="libCount">共 6 张</span>
+              </div>
+              <div class="lib-grid" id="libGrid">
+                <button class="lib-card selected" data-kind="img" data-name="极光雪岭" data-wall="aurora">
+                  <img src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/wall-aurora.jpg" alt="极光雪岭">
+                  <div class="lc-body"><b>极光雪岭</b><span>图片</span></div>
+                </button>
+                <button class="lib-card" data-kind="html" data-name="霓虹雨夜" data-wall="neon">
+                  <img src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/wall-neon.jpg" alt="霓虹雨夜">
+                  <div class="lc-body"><b>霓虹雨夜</b><span>HTML</span></div>
+                </button>
+                <button class="lib-card" data-kind="video" data-name="星环轨道" data-wall="ring">
+                  <img src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/wall-ring.jpg" alt="星环轨道">
+                  <div class="lc-body"><b>星环轨道</b><span>视频</span></div>
+                </button>
+                <button class="lib-card" data-kind="img" data-name="竹林晨雾" data-wall="bamboo">
+                  <img src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/wall-bamboo.jpg" alt="竹林晨雾">
+                  <div class="lc-body"><b>竹林晨雾</b><span>图片</span></div>
+                </button>
+                <button class="lib-card" data-kind="html" data-name="赤色沙丘" data-wall="dune">
+                  <img src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/wall-dune.jpg" alt="赤色沙丘">
+                  <div class="lc-body"><b>赤色沙丘</b><span>HTML</span></div>
+                </button>
+                <button class="lib-card" data-kind="video" data-name="深海光柱" data-wall="deepsea">
+                  <img src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/wall-deepsea.jpg" alt="深海光柱">
+                  <div class="lc-body"><b>深海光柱</b><span>视频</span></div>
+                </button>
+              </div>
+            </div>
+
+            <!-- 页：AI 生成 -->
+            <div class="mm-page" data-page="ai">
+              <div class="ai-grid">
+                <div class="ai-panel">
+                  <h4>描述你想要的画面 <span>图片走生图模型 · HTML 走对话模型</span></h4>
+                  <textarea class="ai-input" id="aiInput" placeholder="比如：极光下的雪山湖泊，冷色调，画面干净一点"></textarea>
+                  <div class="ai-quick" id="aiQuick">
+                    <button data-p="极光下的雪山湖泊，冷色调">极光雪岭</button>
+                    <button data-p="雨夜霓虹街道，青色和洋红色灯光">霓虹雨夜</button>
+                    <button data-p="星空下的环形行星与海面，空灵科幻">星环轨道</button>
+                    <button data-p="清晨薄雾中的竹林溪流，东方山水">竹林晨雾</button>
+                    <button data-p="黄昏落日下的沙丘，琥珀橙到玫瑰紫">赤色沙丘</button>
+                    <button data-p="深海光柱与发光水母，静谧梦幻">深海光柱</button>
+                  </div>
+                  <div class="ai-row">
+                    <span class="ai-model">OpenAI 兼容接口</span>
+                    <span class="ai-model">也可接 Anthropic</span>
+                    <span class="ai-model">Base URL 自填</span>
+                    <button class="ai-go" id="aiGo">生成壁纸</button>
+                  </div>
+                  <div class="ai-progress" id="aiProgress"><i id="aiBar"></i></div>
+                  <div class="ai-log" id="aiLog"></div>
+                </div>
+                <div class="ai-panel">
+                  <h4>生成结果 <span>实时预览</span></h4>
+                  <div class="ai-result" id="aiResult">
+                    <span class="ar-empty">输入提示词，点「生成壁纸」<br>这里会出现结果预览</span>
+                    <img class="res-aurora" src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/wall-aurora.jpg" alt="生成结果：极光雪岭">
+                    <img class="res-neon" src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/wall-neon.jpg" alt="生成结果：霓虹雨夜">
+                    <img class="res-ring" src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/wall-ring.jpg" alt="生成结果：星环轨道">
+                    <img class="res-bamboo" src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/wall-bamboo.jpg" alt="生成结果：竹林晨雾">
+                    <img class="res-dune" src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/wall-dune.jpg" alt="生成结果：赤色沙丘">
+                    <img class="res-deepsea" src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/wall-deepsea.jpg" alt="生成结果：深海光柱">
+                    <span class="ar-tag" id="aiTag">1280 × 720 · 可直接设为壁纸</span>
+                  </div>
+                  <div class="ai-log" id="aiLog2" style="margin-top:10px"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 页：设置 -->
+            <div class="mm-page" data-page="settings">
+              <div class="set-grid">
+                <div class="ai-panel">
+                  <h4>主题包 <span>配色与自带背景成套切换</span></h4>
+                  <div class="theme-cards" id="themeCards">
+                    <button class="theme-card on" data-theme="rock"><img src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/theme-rock.jpg" alt="岩灰主题"><span>岩灰</span></button>
+                    <button class="theme-card" data-theme="sea"><img src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/theme-sea.jpg" alt="暮海主题"><span>暮海</span></button>
+                    <button class="theme-card" data-theme="pine"><img src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/theme-pine.jpg" alt="松风主题"><span>松风</span></button>
+                    <button class="theme-card" data-theme="sand"><img src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/theme-sand.jpg" alt="砂野主题"><span>砂野</span></button>
+                    <button class="theme-card" data-theme="paper"><img src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/theme-paper.jpg" alt="墨笺主题"><span>墨笺</span></button>
+                  </div>
+                  <div class="accent-row" id="accentRow">
+                    <small>强调色</small>
+                    <button class="accent-dot" data-accent="#8A95A6" style="background:#8A95A6" aria-label="岩灰"></button>
+                    <button class="accent-dot" data-accent="#6F93CD" style="background:#6F93CD" aria-label="雾蓝"></button>
+                    <button class="accent-dot" data-accent="#68A089" style="background:#68A089" aria-label="松绿"></button>
+                    <button class="accent-dot" data-accent="#BD875E" style="background:#BD875E" aria-label="砂色"></button>
+                    <button class="accent-dot" data-accent="#A9997A" style="background:#A9997A" aria-label="笺色"></button>
+                    <button class="accent-dot" data-accent="#C96F6F" style="background:#C96F6F" aria-label="朱砂"></button>
+                  </div>
+                  <p style="font-size:10.5px;color:rgba(236,242,250,.44);margin-top:11px;line-height:1.7">主题管颜色，皮肤管背景。壁纸库里的图片、HTML 页面或视频也能铺到窗口后面，面板自动变成半透明。</p>
+                </div>
+                <div class="ai-panel">
+                  <h4>通用 <span>改完立即生效</span></h4>
+                  <div class="set-toggles">
+                    <div class="tg"><div><b>关闭窗口时最小化到托盘</b><small>托盘常驻，右键可快速切换壁纸</small></div><button class="switch" role="switch" aria-checked="true" aria-label="关闭窗口时最小化到托盘"></button></div>
+                    <div class="tg"><div><b>开机自动启动</b><small>登录 Windows 后自动恢复上次的壁纸</small></div><button class="switch" role="switch" aria-checked="true" aria-label="开机自动启动"></button></div>
+                    <div class="tg"><div><b>自动检查更新</b><small>通过 GitHub Release 比对版本，先提示再下载</small></div><button class="switch" role="switch" aria-checked="true" aria-label="自动检查更新"></button></div>
+                    <div class="tg"><div><b>使用界面皮肤</b><small>用壁纸库中的一张壁纸当软件窗口背景</small></div><button class="switch" role="switch" aria-checked="false" aria-label="使用界面皮肤"></button></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+        <div class="mock-toast" id="mockToast">已设为桌面壁纸</div>
+      </div>
+      <p class="mock-hint">点点左侧导航和主题卡片试试 · 这是网页里的界面演示，实际效果以客户端为准</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 壁纸示例 ===== -->
+<section class="section" id="gallery" style="padding-top:40px">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="sec-tag">Sample wallpapers</span>
+      <h2>用它能铺出什么样的桌面</h2>
+      <p>下面六张是网页里的动态壁纸示例。客户端里你可以导入自己的图片、视频和 HTML 作品，也可以让 AI 现场生成。</p>
+    </div>
+    <div class="gallery">
+      <figure class="gcard reveal">
+        <img src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/wall-aurora.jpg" alt="极光雪岭" loading="lazy">
+        <figcaption class="gmeta"><b>极光雪岭</b><span>自然 · 极光</span></figcaption>
+      </figure>
+      <figure class="gcard reveal">
+        <img src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/wall-neon.jpg" alt="霓虹雨夜" loading="lazy">
+        <figcaption class="gmeta"><b>霓虹雨夜</b><span>城市 · 赛博</span></figcaption>
+      </figure>
+      <figure class="gcard reveal">
+        <img src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/wall-ring.jpg" alt="星环轨道" loading="lazy">
+        <figcaption class="gmeta"><b>星环轨道</b><span>科幻 · 星空</span></figcaption>
+      </figure>
+      <figure class="gcard reveal">
+        <img src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/wall-bamboo.jpg" alt="竹林晨雾" loading="lazy">
+        <figcaption class="gmeta"><b>竹林晨雾</b><span>东方 · 山水</span></figcaption>
+      </figure>
+      <figure class="gcard reveal">
+        <img src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/wall-dune.jpg" alt="赤色沙丘" loading="lazy">
+        <figcaption class="gmeta"><b>赤色沙丘</b><span>自然 · 落日</span></figcaption>
+      </figure>
+      <figure class="gcard reveal">
+        <img src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/wall-deepsea.jpg" alt="深海光柱" loading="lazy">
+        <figcaption class="gmeta"><b>深海光柱</b><span>自然 · 海洋</span></figcaption>
+      </figure>
+    </div>
+    <p class="gnote">示例画面由 AI 生成，用于展示软件的显示效果，不代表客户端内置壁纸。</p>
+  </div>
+</section>
+
+<!-- ===== 下载 ===== -->
+<section class="section" id="download" style="padding-top:30px">
+  <div class="wrap">
+    <div class="download reveal">
+      <div class="dl-left">
+        <img class="dl-icon" src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/icon-wallpaper.png" alt="WildCode Wallpaper 图标">
+        <div>
+          <h2>下载 WildCode Wallpaper</h2>
+          <p>当前版本 v0.3.2，支持 Windows 10 / 11（x64）。安装版和便携版功能一致，选一个顺手的就行。</p>
+          <div class="dl-meta">
+            <span class="chip tone">v0.3.2</span>
+            <span class="chip">约 113 MB</span>
+            <span class="chip">Windows 10/11 x64</span>
+            <span class="chip">内置 GitHub 自动更新</span>
+          </div>
+        </div>
+      </div>
+      <div class="dl-right">
+        <a class="dl-btn primary" href="https://github.com/KBrown102/wildcode-wallpaper/releases/download/v0.3.2/WildCode-Wallpaper-0.3.2-x64.exe" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>
+          <span><b>下载安装版（推荐）</b><small>NSIS 安装包 · 可选安装目录、建桌面快捷方式</small></span>
+        </a>
+        <a class="dl-btn secondary" href="https://github.com/KBrown102/wildcode-wallpaper/releases/download/v0.3.2/WildCode-Wallpaper-0.3.2-portable.exe" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M5 5h14v14H5zM9 9h6v6H9z"/></svg>
+          <span><b>下载便携版</b><small>单个 exe，免安装，不写注册表</small></span>
+        </a>
+        <p class="dl-note">安装包目前没有做代码签名，首次运行 Windows SmartScreen 可能拦一次，点「更多信息 → 仍要运行」即可。也可以去 <a href="https://github.com/KBrown102/wildcode-wallpaper/releases" target="_blank" rel="noopener">GitHub Releases</a> 查看全部版本和更新说明。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FAQ ===== -->
+<section class="section" id="faq" style="padding-top:30px">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="sec-tag">FAQ</span>
+      <h2>常见问题</h2>
+    </div>
+    <div class="faq reveal">
+      <details open>
+        <summary>支持哪些系统？会出 macOS 版吗？<span class="plus"></span></summary>
+        <div class="ans">目前只支持 Windows 10 / 11（x64）。HTML 壁纸依赖 Windows 的 WorkerW 桌面层注入，暂时没有 macOS / Linux 计划，也没有手机端。</div>
+      </details>
+      <details>
+        <summary>HTML 动态壁纸真的是网页吗？和视频壁纸有什么区别？<span class="plus"></span></summary>
+        <div class="ans">是。整页 HTML / CSS / JS 直接渲染在桌面图标后面的那一层，和桌面图标共存，网页里的动画、Canvas、脚本都会真实运行，能响应鼠标，不是录屏也不是截图。视频壁纸放的是本地视频文件，只负责循环播放，不执行脚本。</div>
+      </details>
+      <details>
+        <summary>壁纸和 API Key 会上传到你们服务器吗？<span class="plus"></span></summary>
+        <div class="ans">不会。壁纸库存在本机 SQLite，缩略图和文件都在本地目录，API Key 只写进本机 AppData。除了你主动调用的 AI 接口、以及通过 GitHub 检查更新，软件不联网，不需要注册账号。</div>
+      </details>
+      <details>
+        <summary>不填 API Key 能用吗？<span class="plus"></span></summary>
+        <div class="ans">能。导入本地图片、视频、HTML 目录，设置壁纸，换主题包和界面皮肤都不需要 API Key，也不需要联网。只有「AI 生成」需要配置一个 OpenAI 兼容接口或 Anthropic 接口。</div>
+      </details>
+      <details>
+        <summary>安装时提示未知发行商怎么办？<span class="plus"></span></summary>
+        <div class="ans">当前版本没有代码签名证书，Windows SmartScreen 第一次运行未签名程序会拦一次。点「更多信息 → 仍要运行」就能继续；个别杀软可能也会误报，把安装目录加入信任即可。源码和构建配置都在 <a href="https://github.com/KBrown102/wildcode-wallpaper" target="_blank" rel="noopener" style="color:var(--teal-hi);border-bottom:1px dashed rgba(123,224,191,.4)">GitHub</a>，可以自己审计或自行构建。</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 页脚 ===== -->
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div class="foot-brand">
+        <img src="https://wildcode-img.oss-cn-chengdu.aliyuncs.com/wallpaper/icon-wallpaper.png" alt="WildCode Wallpaper">
+        <div><b>WildCode Wallpaper</b><small>WildCode 野码 · 把 AI 生成的东西直接铺到桌面上</small></div>
+      </div>
+      <div class="foot-links">
+        <a href="https://github.com/KBrown102/wildcode-wallpaper" target="_blank" rel="noopener">GitHub 仓库</a>
+        <a href="https://github.com/KBrown102/wildcode-wallpaper/releases" target="_blank" rel="noopener">更新日志</a>
+        <a href="https://github.com/KBrown102/wildcode-wallpaper/issues" target="_blank" rel="noopener">问题反馈</a>
+        <a href="https://github.com/KBrown102/wildcode-toolbox" target="_blank" rel="noopener">同系列：WildCode 工具箱</a>
+      </div>
+      <div class="foot-bottom">
+        <span>© 2026 WildCode 野码 · WildCode Wallpaper v0.3.2</span>
+        <span>MIT License · 本页为产品介绍，界面演示仅供参考</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(s, el){ return (el || document).querySelector(s); };
+  var $$ = function(s, el){ return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
+
+  /* ---------- 导航滚动与移动菜单 ---------- */
+  var nav = $('#nav');
+  var onScroll = function(){ nav.classList.toggle('scrolled', window.scrollY > 24); };
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+  var burger = $('#navBurger'), navLinks = $('#navLinks');
+  burger.addEventListener('click', function(){ navLinks.classList.toggle('open'); });
+  navLinks.addEventListener('click', function(e){ if (e.target.tagName === 'A') navLinks.classList.remove('open'); });
+
+  /* ---------- 桌面预览：切换壁纸 ---------- */
+  var scenes = $$('#scenes .scene');
+  var thumbs = $$('#thumbs .thumb');
+  var currentWall = 'aurora';
+  function setWall(key){
+    currentWall = key;
+    scenes.forEach(function(s){ s.classList.toggle('active', s.dataset.wall === key); });
+    thumbs.forEach(function(t){
+      var on = t.dataset.wall === key;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+  thumbs.forEach(function(t){ t.addEventListener('click', function(){ setWall(t.dataset.wall); }); });
+  document.addEventListener('keydown', function(e){
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    var tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    var keys = thumbs.map(function(t){ return t.dataset.wall; });
+    var i = keys.indexOf(currentWall);
+    var next = e.key === 'ArrowRight' ? (i + 1) % keys.length : (i - 1 + keys.length) % keys.length;
+    setWall(keys[next]);
+  });
+
+  /* 暂停 / 继续 */
+  var desk = $('#desk'), pauseBtn = $('#pauseBtn'), pauseText = $('#pauseText'), pauseIcon = $('#pauseIcon');
+  pauseBtn.addEventListener('click', function(){
+    var paused = desk.classList.toggle('paused');
+    pauseBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+    pauseText.textContent = paused ? '继续动态' : '暂停动态';
+    pauseIcon.innerHTML = paused ? '<path d="M8 5l11 7-11 7z"/>' : '<path d="M8 5v14M16 5v14"/>';
+  });
+  /* 全屏预览 */
+  var fsBtn = $('#fsBtn');
+  fsBtn.addEventListener('click', function(){
+    if (!document.fullscreenElement) {
+      if (desk.requestFullscreen) desk.requestFullscreen();
+    } else {
+      if (document.exitFullscreen) document.exitFullscreen();
+    }
+  });
+  document.addEventListener('fullscreenchange', function(){
+    fsBtn.lastChild.textContent = document.fullscreenElement ? '退出全屏' : '全屏预览';
+  });
+
+  /* ---------- 时钟 ---------- */
+  var dcTime = $('#dcTime'), dcDate = $('#dcDate'), tbClock = $('#tbClock'), htmlClock = $('#htmlClock');
+  var week = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+  function pad(n){ return n < 10 ? '0' + n : '' + n; }
+  function tick(){
+    var d = new Date();
+    var hm = pad(d.getHours()) + ':' + pad(d.getMinutes());
+    if (dcTime) dcTime.textContent = hm;
+    if (tbClock) tbClock.textContent = hm;
+    if (dcDate) dcDate.textContent = (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + week[d.getDay()];
+    if (htmlClock) htmlClock.textContent = hm + ':' + pad(d.getSeconds());
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  /* ---------- 图片适配模式演示 ---------- */
+  var fitImg = $('#fitImg');
+  $$('#fitControls button').forEach(function(b){
+    b.addEventListener('click', function(){
+      $$('#fitControls button').forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      fitImg.className = 'fit-' + b.dataset.fit;
+    });
+  });
+
+  /* ---------- 界面演示：页面切换 ---------- */
+  var mock = $('#mock');
+  var mmTitle = $('#mmTitle'), mmSub = $('#mmSub');
+  var pageMeta = {
+    library: ['壁纸库', '6 张示例 · 当前壁纸：极光雪岭'],
+    ai: ['AI 生成', '填提示词 · 选模型 · 生成后直接设为壁纸'],
+    settings: ['设置', '主题包、强调色与通用选项']
+  };
+  var curLibName = '极光雪岭';
+  function showPage(page){
+    $$('.mock-side .ms-item').forEach(function(b){ b.classList.toggle('active', b.dataset.page === page && !b.dataset.toast); });
+    $$('.mm-page').forEach(function(p){ p.classList.toggle('active', p.dataset.page === page); });
+    mmTitle.textContent = pageMeta[page][0];
+    mmSub.textContent = page === 'library' ? ('6 张示例 · 当前壁纸：' + curLibName) : pageMeta[page][1];
+  }
+  $$('.mock-side .ms-item').forEach(function(b){
+    b.addEventListener('click', function(){
+      showPage(b.dataset.page);
+      if (b.dataset.toast) toast(b.dataset.toast);
+    });
+  });
+
+  /* Toast */
+  var toastEl = $('#mockToast'), toastTimer = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2000);
+  }
+
+  /* 壁纸库：筛选与设为壁纸 */
+  var libTabs = $$('.lib-tab');
+  var libCards = $$('#libGrid .lib-card');
+  var libCount = $('#libCount');
+  function applyFilter(f){
+    var n = 0;
+    libCards.forEach(function(c){
+      var show = f === 'all' || c.dataset.kind === f;
+      c.style.display = show ? '' : 'none';
+      if (show) n++;
+    });
+    libCount.textContent = '共 ' + n + ' 张';
+  }
+  libTabs.forEach(function(t){
+    t.addEventListener('click', function(){
+      libTabs.forEach(function(x){ x.classList.remove('on'); });
+      t.classList.add('on');
+      applyFilter(t.dataset.filter);
+    });
+  });
+  libCards.forEach(function(c){
+    c.addEventListener('click', function(){
+      libCards.forEach(function(x){ x.classList.remove('selected'); });
+      c.classList.add('selected');
+      curLibName = c.dataset.name;
+      mmSub.textContent = '6 张示例 · 当前壁纸：' + curLibName;
+      toast('已设为桌面壁纸：' + curLibName);
+    });
+  });
+
+  /* AI 生成演示 */
+  var aiInput = $('#aiInput'), aiGo = $('#aiGo'), aiBar = $('#aiBar'), aiProgress = $('#aiProgress');
+  var aiResult = $('#aiResult'), aiTag = $('#aiTag'), aiLog = $('#aiLog'), aiLog2 = $('#aiLog2');
+  var aiBusy = false, history = [];
+  $$('#aiQuick button').forEach(function(b){
+    b.addEventListener('click', function(){ aiInput.value = b.dataset.p; aiInput.focus(); });
+  });
+  function pickResult(text){
+    if (/雨|霓虹|赛博|街/.test(text)) return ['neon', '霓虹雨夜'];
+    if (/星|宇宙|行星|轨道|银河/.test(text)) return ['ring', '星环轨道'];
+    if (/竹|林|溪|山|雾/.test(text)) return ['bamboo', '竹林晨雾'];
+    if (/沙|漠|落日|黄昏|夕阳/.test(text)) return ['dune', '赤色沙丘'];
+    if (/海|水|鲸|水母|深/.test(text)) return ['deepsea', '深海光柱'];
+    return ['aurora', '极光雪岭'];
+  }
+  aiGo.addEventListener('click', function(){
+    if (aiBusy) return;
+    var text = aiInput.value.trim() || '极光下的雪山湖泊，冷色调';
+    if (!aiInput.value.trim()) aiInput.value = text;
+    aiBusy = true;
+    aiGo.disabled = true;
+    aiGo.textContent = '生成中…';
+    aiProgress.classList.add('show');
+    aiBar.style.width = '0%';
+    aiLog.innerHTML = '<div><b>准备提示词</b><span>' + text.slice(0, 26) + (text.length > 26 ? '…' : '') + '</span></div>';
+    aiLog2.innerHTML = '';
+    var p = 0;
+    var timer = setInterval(function(){
+      p += 7 + Math.random() * 12;
+      if (p >= 100) {
+        p = 100;
+        clearInterval(timer);
+        aiBar.style.width = '100%';
+        var r = pickResult(text);
+        aiResult.classList.add('has');
+        aiResult.dataset.res = r[0];
+        aiTag.textContent = r[1] + ' · 演示结果';
+        aiLog.innerHTML += '<div><b>生成完成</b><span>已加入壁纸库与生成历史（演示）</span></div>';
+        history.unshift(r[1]);
+        aiLog2.innerHTML = '<div><b>生成历史</b><span>' + history.slice(0, 3).join(' · ') + '</span></div>';
+        setTimeout(function(){
+          aiBusy = false;
+          aiGo.disabled = false;
+          aiGo.textContent = '生成壁纸';
+          aiProgress.classList.remove('show');
+        }, 420);
+      } else {
+        aiBar.style.width = p + '%';
+      }
+    }, 160);
+    /* 立即切到 AI 页（若还没在） */
+    showPage('ai');
+  });
+
+  /* 设置：主题包与强调色 */
+  var themeCards = $$('#themeCards .theme-card');
+  themeCards.forEach(function(c){
+    c.addEventListener('click', function(){
+      themeCards.forEach(function(x){ x.classList.remove('on'); });
+      c.classList.add('on');
+      mock.dataset.theme = c.dataset.theme;
+      /* 重置强调色为该主题默认色 */
+      mock.style.removeProperty('--m-accent');
+      toast('已切换主题：' + c.textContent.trim());
+    });
+  });
+  var accentDots = $$('#accentRow .accent-dot');
+  accentDots.forEach(function(d){
+    d.addEventListener('click', function(){
+      accentDots.forEach(function(x){ x.classList.remove('on'); });
+      d.classList.add('on');
+      mock.style.setProperty('--m-accent', d.dataset.accent);
+      toast('已应用强调色 ' + d.dataset.accent.toUpperCase());
+    });
+  });
+  /* 开关 */
+  $$('.switch').forEach(function(s){
+    s.addEventListener('click', function(){
+      var on = s.getAttribute('aria-checked') === 'true';
+      s.setAttribute('aria-checked', on ? 'false' : 'true');
+    });
+  });
+
+  /* ---------- 入场动画 ---------- */
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, {threshold: 0.08});
+    $$('.reveal').forEach(function(el){ io.observe(el); });
+  } else {
+    $$('.reveal').forEach(function(el){ el.classList.add('in'); });
+  }
+})();
+</script>
+</body>
+</html>
