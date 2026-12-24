@@ -240,7 +240,7 @@ const Detail: React.FC = () => {
   }
 
   return (
-    <div style={{ padding: 24, maxWidth: 1200 }}>
+    <div style={{ maxWidth: 1200 }}>
       {/* 返回按钮 */}
       <button onClick={() => navigate('/gallery')} style={{
         display: 'flex', alignItems: 'center', gap: 8, padding: '8px 16px',
@@ -469,7 +469,7 @@ const Detail: React.FC = () => {
             marginTop: 20, padding: '16px 20px', background: C.card, borderRadius: 12,
             border: `1px solid ${C.borderLight}`,
           }}>
-            <h2 style={{ fontSize: 22, fontWeight: 600, color: C.text, margin: '0 0 8px' }}>
+            <h2 style={{ fontSize: 15, fontWeight: 700, color: C.text, margin: '0 0 8px' }}>
               {wallpaper.name}
             </h2>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
@@ -551,3 +551,5 @@ const Detail: React.FC = () => {
 };
 
 export default Detail;
+
+

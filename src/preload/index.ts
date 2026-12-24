@@ -128,6 +128,8 @@ contextBridge.exposeInMainWorld('api', {
   library: {
     list: (filter?: ListFilter) =>
       ipcRenderer.invoke('library:list', filter),
+    listBuiltin: () =>
+      ipcRenderer.invoke('library:listBuiltin'),
     add: (filePath: string) =>
       ipcRenderer.invoke('library:add', filePath),
     remove: (id: string) =>

@@ -30,7 +30,7 @@ function createWindow(): void {
   // 固定尺寸对齐 WildCode 系统优化工具。屏幕比它小的时候按工作区收，避免底边被任务栏吃掉
   const { workAreaSize } = screen.getPrimaryDisplay();
   const width = Math.min(1180, workAreaSize.width);
-  const height = Math.min(760, workAreaSize.height);
+  const height = Math.min(600, workAreaSize.height);
 
   mainWindow = new BrowserWindow({
     width,

@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Minus, X } from 'lucide-react';
-import logo from '../../assets/logo.png';
 
 /**
- * 顶栏：品牌、版本、窗口按钮。
+ * 顶栏：只有窗口按钮，品牌区已经挪到侧栏顶部。
  * 窗口是 frame:false、固定尺寸（不能拖边缩放），最大化 / 还原走自绘按钮 + IPC。
  * 拖拽区靠 CSS 的 -webkit-app-region。
  */
@@ -40,15 +39,6 @@ export const TitleBar: React.FC = () => {
 
   return (
     <header className="app-head panel">
-      <div className="head-brand">
-        <img className="head-logo" src={logo} alt="WildCode" draggable={false} />
-        <div className="head-title-box">
-          <span className="head-title">WildCode</span>
-          <span className="head-sub">桌面壁纸</span>
-        </div>
-        <span className="head-ver">v{__APP_VERSION__}</span>
-      </div>
-
       <div className="head-right">
         <div className="head-controls">
           <button className="head-btn" onClick={() => window.api.system.minimize()} title="最小化">

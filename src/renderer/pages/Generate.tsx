@@ -278,8 +278,8 @@ const Generate: React.FC = () => {
   }
 
   return (
-    <div style={{ padding: '24px 32px', maxWidth: 720 }}>
-      <h2 style={{ color: C.text, fontSize: 22, fontWeight: 600, margin: '0 0 24px',
+    <div style={{ maxWidth: 720 }}>
+      <h2 className="drag-handle" style={{ color: C.text, fontSize: 15, fontWeight: 700, margin: '0 0 24px',
         background: 'linear-gradient(135deg, var(--color-text-primary), var(--color-brand))',
         WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
         AI 生成
@@ -624,3 +624,6 @@ const Generate: React.FC = () => {
 };
 
 export default Generate;
+
+
+

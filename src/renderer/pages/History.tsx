@@ -79,8 +79,8 @@ const History: React.FC = () => {
   };
 
   return (
-    <div style={{ padding: '24px 32px', maxWidth: 800 }}>
-      <h2 style={{ color: C.text, fontSize: 22, fontWeight: 600, margin: '0 0 24px' }}>
+    <div style={{ maxWidth: 800 }}>
+      <h2 className="drag-handle" style={{ color: C.text, fontSize: 15, fontWeight: 700, margin: '0 0 14px' }}>
         生成历史
       </h2>
 
@@ -161,3 +161,6 @@ const History: React.FC = () => {
 };
 
 export default History;
+
+
+

@@ -193,15 +193,23 @@ const Settings: React.FC = () => {
   };
 
   return (
-    <div style={{ padding: '24px 32px', maxWidth: 640 }}>
-      <h2 style={{ color: C.text, fontSize: 22, fontWeight: 600, margin: '0 0 24px' }}>
+    <div style={{ maxWidth: 1040 }}>
+      <h2 className="drag-handle" style={{ color: C.text, fontSize: 15, fontWeight: 700, margin: '0 0 20px' }}>
         设置
       </h2>
 
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'minmax(0, 1.15fr) minmax(0, 0.85fr)',
+          gap: 20,
+          alignItems: 'start',
+        }}
+      >
       {/* 外观 */}
       <Card
         size="small"
-        style={{ background: C.card, borderColor: C.border, marginBottom: 24 }}
+        style={{ background: C.card, borderColor: C.border, gridColumn: '1 / -1' }}
         styles={{ body: { padding: '20px 24px' } }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
@@ -212,7 +220,7 @@ const Settings: React.FC = () => {
           每套主题包含一套配色和一张自带背景素材，选中后同时生效；版式不变，改完立即生效。
         </div>
 
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 8 }}>
           {THEMES.map((t) => {
             const on = t.id === themeId;
             const shownAccent = on && accent ? accent : t.accent;
@@ -223,34 +231,40 @@ const Settings: React.FC = () => {
                 onClick={() => handleTheme(t.id)}
                 title={t.label}
                 style={{
-                  width: 128,
-                  padding: 6,
+                  position: 'relative',
+                  padding: 0,
+                  aspectRatio: '4 / 3',
                   borderRadius: 10,
+                  overflow: 'hidden',
                   cursor: 'pointer',
-                  background: on ? 'var(--surface-08)' : 'transparent',
-                  border: `1px solid ${on ? shownAccent : 'var(--color-border-light)'}`,
-                  textAlign: 'left',
-                  transition: 'border-color 160ms, background 160ms',
+                  background: backdrop
+                    ? `url("${backdrop}") center/cover no-repeat`
+                    : t.base,
+                  border: `${on ? 2 : 1}px solid ${on ? shownAccent : 'var(--color-border-light)'}`,
+                  boxSizing: 'border-box',
+                  transition: 'border-color 160ms',
                 }}
               >
-                <div
+                <span
                   style={{
-                    height: 72,
-                    borderRadius: 8,
-                    background: backdrop
-                      ? `url("${backdrop}") center/cover no-repeat`
-                      : t.base,
-                    border: '1px solid rgba(255,255,255,0.07)',
-                    position: 'relative',
-                    overflow: 'hidden',
+                    position: 'absolute',
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    padding: '18px 10px 7px',
+                    background: 'linear-gradient(transparent, rgba(0,0,0,0.74))',
+                    fontSize: 12,
+                    lineHeight: 1.3,
+                    color: 'var(--color-text-primary)',
+                    textAlign: 'left',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
                   }}
                 >
-                  <span style={{ position: 'absolute', left: 8, top: 8, width: 20, height: 3, borderRadius: 2, background: shownAccent }} />
-                </div>
-                <div style={{ marginTop: 6, fontSize: 12, display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: on ? 'var(--color-text-primary)' : 'var(--color-text-secondary)' }}>
-                  <span>{t.label}</span>
+                  {t.label}
                   {on && <CheckOutlined style={{ fontSize: 10, color: shownAccent }} />}
-                </div>
+                </span>
               </button>
             );
           })}
@@ -285,7 +299,7 @@ const Settings: React.FC = () => {
       {/* 背景皮肤 */}
       <Card
         size="small"
-        style={{ background: C.card, borderColor: C.border, marginBottom: 24 }}
+        style={{ background: C.card, borderColor: C.border }}
         styles={{ body: { padding: '20px 24px' } }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
@@ -484,7 +498,7 @@ const Settings: React.FC = () => {
       {/* 应用设置 */}
       <Card
         size="small"
-        style={{ background: C.card, borderColor: C.border, marginBottom: 24 }}
+        style={{ background: C.card, borderColor: C.border }}
         styles={{ body: { padding: '20px 24px' } }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
@@ -560,7 +574,7 @@ const Settings: React.FC = () => {
       {/* 软件更新 */}
       <Card
         size="small"
-        style={{ background: C.card, borderColor: C.border, marginBottom: 24 }}
+        style={{ background: C.card, borderColor: C.border, gridColumn: '1 / -1' }}
         styles={{ body: { padding: '20px 24px' } }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
@@ -716,8 +730,9 @@ const Settings: React.FC = () => {
           </Button>
         </div>
       </Card>
+      </div>
 
-      <Divider style={{ borderColor: C.border, margin: '0 0 16px' }} />
+      <Divider style={{ borderColor: C.border, margin: '20px 0 16px' }} />
 
       <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end' }}>
         <Button
@@ -734,3 +749,5 @@ const Settings: React.FC = () => {
 };
 
 export default Settings;
+
+

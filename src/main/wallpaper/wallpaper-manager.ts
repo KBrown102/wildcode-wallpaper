@@ -2,6 +2,7 @@ import { app, BrowserWindow, screen } from 'electron';
 import * as path from 'path';
 import * as fs from 'fs';
 import { WallpaperRepository } from '../database/repositories/wallpaper.repo';
+import { findBuiltinWallpaper, isBuiltinWallpaperId } from '../builtin-wallpapers';
 import type { Wallpaper } from '../../shared/types';
 
 /**
@@ -30,7 +31,10 @@ export class WallpaperManager {
    * 创建透明窗口显示图片，注入 WorkerW 背景层（图标下方）
    */
   async setImageWallpaper(wallpaperId: string, _style?: string): Promise<{ success: boolean; error?: string }> {
-    const wallpaper = await this.wallpaperRepo.findById(wallpaperId);
+    // 内置壁纸不在数据库里，直接按 id 取只读清单里的记录
+    const wallpaper = isBuiltinWallpaperId(wallpaperId)
+      ? findBuiltinWallpaper(wallpaperId)
+      : await this.wallpaperRepo.findById(wallpaperId);
     if (!wallpaper) return { success: false, error: '壁纸记录不存在' };
     if (wallpaper.type !== 'image') return { success: false, error: '该壁纸不是图片类型' };
     if (!fs.existsSync(wallpaper.filePath)) return { success: false, error: '壁纸文件不存在' };
@@ -69,7 +73,10 @@ export class WallpaperManager {
 
       this.wallpaperWindow = win;
       this.currentWallpaper = wallpaper;
-      await this.wallpaperRepo.updateLastUsed(wallpaperId);
+      // 内置壁纸不写库，跳过最近使用时间更新
+      if (!isBuiltinWallpaperId(wallpaperId)) {
+        await this.wallpaperRepo.updateLastUsed(wallpaperId);
+      }
       return { success: true };
     } catch (err) {
       return { success: false, error: String(err) };

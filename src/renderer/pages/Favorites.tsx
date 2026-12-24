@@ -1,26 +1,20 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { MoreHorizontal } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import type { Wallpaper } from '../../shared/types';
 
-const C = {
-  card: 'var(--surface-06)',
-  text: 'var(--color-text-primary)',
-  text2: 'var(--color-text-secondary)',
-  text3: 'var(--color-text-tertiary)',
-  brand: 'var(--color-brand)',
-  brandLight: 'var(--color-brand-light)',
-  success: 'var(--color-success)',
-  error: 'var(--color-error)',
-  border: 'var(--surface-08)',
-  borderLight: 'var(--surface-06)',
-  onBrand: 'var(--color-on-brand)',
-};
+const TYPE_LABEL: Record<string, string> = { image: '图片', html: 'HTML', video: '视频' };
 
 const Favorites: React.FC = () => {
+  const navigate = useNavigate();
   const [wallpapers, setWallpapers] = useState<Wallpaper[]>([]);
   const [loading, setLoading] = useState(true);
   const [applyingId, setApplyingId] = useState<string | null>(null);
   const [activeWallpaperId, setActiveWallpaperId] = useState<string | null>(null);
   const [thumbUrls, setThumbUrls] = useState<Record<string, string>>({});
+  const [menuId, setMenuId] = useState<string | null>(null);
+  const [menuUp, setMenuUp] = useState(false);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
 
   const loadFavorites = async () => {
     setLoading(true);
@@ -55,6 +49,16 @@ const Favorites: React.FC = () => {
     loadFavorites();
     detectActive();
   }, []);
+
+  // 点空白处收起菜单
+  useEffect(() => {
+    if (!menuId) return;
+    const onDown = (e: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setMenuId(null);
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [menuId]);
 
   const handleApply = async (wp: Wallpaper) => {
     if (activeWallpaperId === wp.id) {
@@ -98,96 +102,90 @@ const Favorites: React.FC = () => {
     await loadFavorites();
   };
 
+  const currentName = wallpapers.find(w => w.id === activeWallpaperId)?.name;
+
   return (
-    <div style={{ padding: 24, maxWidth: 1200 }}>
-      <div style={{ marginBottom: 32 }}>
-        <h1 style={{ fontSize: 26, fontWeight: 600, color: C.text, marginBottom: 8,
-          letterSpacing: '-0.2px' }}>
-          收藏
-        </h1>
-        <p style={{ color: C.text2, fontSize: 13.5, margin: 0 }}>标了星标的壁纸都在这</p>
+    <div ref={wrapRef}>
+      <div className="lib-head">
+        <div>
+          <h1>收藏</h1>
+          <p>
+            {wallpapers.length} 张{currentName ? ` · 当前壁纸：${currentName}` : ' · 还没套用壁纸'}
+          </p>
+        </div>
       </div>
 
       {loading ? (
-        <div style={{ textAlign: 'center', padding: 40, color: C.text2 }}>加载中...</div>
+        <div style={{ padding: '28px 0', color: 'var(--color-text-secondary)', fontSize: 12 }}>
+          加载中…
+        </div>
       ) : wallpapers.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: 80, color: C.text2 }}>
-          <div style={{ fontSize: 48, marginBottom: 12, opacity: 0.35 }}>♡</div>
-          <h3 style={{ color: C.text, fontSize: 18, marginBottom: 8 }}>暂无收藏</h3>
-          <p style={{ margin: 0 }}>在壁纸库中点击 ♡ 即可收藏壁纸</p>
+        <div style={{ padding: '56px 0', textAlign: 'center', color: 'var(--color-text-secondary)' }}>
+          <div style={{ fontSize: 34, marginBottom: 10, opacity: 0.3 }}>♡</div>
+          <div style={{ fontSize: 13, color: 'var(--color-text-primary)', marginBottom: 6 }}>还没有收藏</div>
+          <div style={{ fontSize: 11 }}>在壁纸库卡片右上角的 ⋯ 里点“收藏”</div>
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 16 }}>
+        <div className="lib-grid">
           {wallpapers.map((wp) => {
             const isActive = activeWallpaperId === wp.id;
             const isApplying = applyingId === wp.id;
+            const thumb = thumbUrls[wp.id];
             return (
-              <div key={wp.id} style={{
-                background: C.card, borderRadius: 16,
-                border: isActive ? `2px solid ${C.brand}` : `1px solid ${C.border}`,
-                overflow: 'hidden', transition: 'all 0.2s',
-              }}>
-                <div style={{ width: '100%', aspectRatio: '16/9', background: 'rgba(0,0,0,0.3)',
-                  overflow: 'hidden', cursor: 'pointer', position: 'relative' }}
-                  onDoubleClick={() => handleApply(wp)}>
-                  {isActive && (
-                    <div style={{ position: 'absolute', top: 8, right: 8, padding: '3px 10px',
-                      background: C.brand, borderRadius: 20, fontSize: 11, color: C.onBrand,
-                      fontWeight: 600, zIndex: 2 }}>使用中</div>
-                  )}
-                  {thumbUrls[wp.id] ? (
-                    <img src={thumbUrls[wp.id]} alt={wp.name} style={{
-                      width: '100%', height: '100%', objectFit: 'cover',
-                    }} />
-                  ) : wp.type === 'html' ? (
-                    <div style={{ width: '100%', height: '100%', display: 'flex',
-                      alignItems: 'center', justifyContent: 'center',
-                      background: 'var(--surface-04)' }}>
-                      <span style={{ padding: '6px 14px', background: 'var(--brand-a30)',
-                        border: '1px solid var(--brand-a50)', borderRadius: 6,
-                        color: C.brandLight, fontSize: 13, fontWeight: 600, letterSpacing: 1 }}>HTML</span>
-                    </div>
+              <div
+                key={wp.id}
+                className={`lib-card${isActive ? ' selected' : ''}`}
+                onClick={() => handleApply(wp)}
+                title={`${wp.name} · 点击设为壁纸`}
+              >
+                <div className="lib-thumb">
+                  {thumb ? (
+                    <img src={thumb} alt={wp.name} draggable={false} />
                   ) : (
-                    <div style={{ width: '100%', height: '100%', display: 'flex',
-                      alignItems: 'center', justifyContent: 'center', color: C.text3 }}>
-                      无预览
+                    <div className="lib-thumb-ph">
+                      {wp.type === 'html' ? 'HTML' : wp.type === 'video' ? 'VIDEO' : '无预览'}
                     </div>
+                  )}
+                  {isApplying && (
+                    <div style={{
+                      position: 'absolute', inset: 0, display: 'flex',
+                      alignItems: 'center', justifyContent: 'center',
+                      background: 'rgba(6,10,14,0.55)', fontSize: 11, color: '#EEF4FA',
+                    }}>设置中…</div>
                   )}
                 </div>
 
-                <div style={{ padding: '10px 12px 6px' }}>
-                  <div style={{ fontSize: 13, fontWeight: 500, color: C.text,
-                    whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
-                    title={wp.name}>{wp.name}</div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
-                    <span style={{ fontSize: 11, padding: '2px 8px', borderRadius: 4,
-                      background: wp.type === 'image' ? 'rgba(79,157,126,0.14)' : 'var(--brand-a15)',
-                      color: wp.type === 'image' ? C.success : C.brandLight }}>
-                      {wp.type === 'image' ? '图片' : 'HTML'}
-                    </span>
-                    {wp.resolution && <span style={{ fontSize: 11, color: C.text3 }}>{wp.resolution}</span>}
-                  </div>
+                <div className="lc-body">
+                  <b>{wp.name}</b>
+                  <span>{TYPE_LABEL[wp.type] || wp.type}</span>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: 4,
-                  padding: '6px 12px 10px', borderTop: `1px solid var(--surface-04)` }}>
-                  <button onClick={() => handleUnfavorite(wp.id)} title="取消收藏" style={{
-                    padding: '6px 8px', border: 'none', borderRadius: 6, background: 'transparent',
-                    color: C.error, cursor: 'pointer', fontSize: 14,
-                  }}>❤</button>
-                  <button onClick={() => handleApply(wp)} disabled={isApplying} style={{
-                    flex: 1, padding: '6px 12px', border: 'none', borderRadius: 6,
-                    background: isActive
-                      ? 'rgba(196,105,90,0.2)'
-                      : isApplying ? 'var(--brand-a10)' : 'var(--brand-a20)',
-                    color: isActive ? C.error : C.brandLight,
-                    cursor: isApplying ? 'not-allowed' : 'pointer',
-                    opacity: isApplying ? 0.5 : 1, fontWeight: 500, fontSize: 12,
-                  }}>{isApplying ? '操作中...' : isActive ? '取消壁纸' : '设为壁纸'}</button>
-                  <button onClick={() => handleDelete(wp.id)} title="删除" style={{
-                    padding: '6px 8px', border: 'none', borderRadius: 6, background: 'transparent',
-                    color: C.text3, cursor: 'pointer', fontSize: 14,
-                  }}>✕</button>
+                <div className={`lib-more-wrap${menuId === wp.id && menuUp ? ' up' : ''}`} onMouseDown={e => e.stopPropagation()}>
+                  <button
+                    className={`lib-more${menuId === wp.id ? ' open' : ''}`}
+                    title="更多"
+                    onClick={e => {
+                      e.stopPropagation();
+                      const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+                      setMenuUp(window.innerHeight - r.bottom < 200);
+                      setMenuId(menuId === wp.id ? null : wp.id);
+                    }}
+                  >
+                    <MoreHorizontal size={13} />
+                  </button>
+                  {menuId === wp.id && (
+                    <div className="lib-menu">
+                      <button onClick={e => { e.stopPropagation(); setMenuId(null); handleUnfavorite(wp.id); }}>
+                        取消收藏
+                      </button>
+                      <button onClick={e => { e.stopPropagation(); setMenuId(null); navigate(`/detail/${wp.id}`); }}>
+                        详情
+                      </button>
+                      <button className="danger" onClick={e => { e.stopPropagation(); setMenuId(null); handleDelete(wp.id); }}>
+                        删除
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             );

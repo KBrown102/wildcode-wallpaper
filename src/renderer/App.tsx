@@ -9,6 +9,7 @@ import CloseDialog from './components/CloseDialog';
 import Gallery from './pages/Gallery';
 import Generate from './pages/Generate';
 import Favorites from './pages/Favorites';
+import History from './pages/History';
 import Settings from './pages/Settings';
 import Detail from './pages/Detail';
 import { useTheme, resolveAccent, findTheme, getThemeBackdrop } from './theme';
@@ -80,6 +81,7 @@ export default function App() {
               <Route path="/gallery" element={<Gallery />} />
               <Route path="/generate" element={<Generate />} />
               <Route path="/favorites" element={<Favorites />} />
+              <Route path="/history" element={<History />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="/detail/:id" element={<Detail />} />
             </Routes>
@@ -90,3 +92,4 @@ export default function App() {
     </ConfigProvider>
   );
 }
+

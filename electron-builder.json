@@ -17,6 +17,12 @@
     "package.json",
     "build/icon.png"
   ],
+  "extraResources": [
+    {
+      "from": "resources/builtin-wallpapers",
+      "to": "builtin-wallpapers"
+    }
+  ],
   "win": {
     "target": [
       {

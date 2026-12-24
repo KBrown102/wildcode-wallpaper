@@ -51,6 +51,7 @@ pnpm-debug.log*
 
 # ---------- 截图与调试产物 ----------
 shots/
+_shots/
 _screenshots/
 *.dmp
 
@@ -70,3 +71,4 @@ desktop.ini
 
 # ---------- Electron 打包中间产物 ----------
 *.exe.blockmap
+

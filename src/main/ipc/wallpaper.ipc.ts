@@ -4,6 +4,7 @@ import { getFileManager } from '../services/file-manager';
 import { generateVideoThumbnail, getVideoInfo, isVideoFile } from '../services/video-thumbnail';
 import { createHTMLWallpaper } from '../services/wallpaper-service';
 import { WallpaperRepository } from '../database/repositories/wallpaper.repo';
+import { findBuiltinWallpaper, isBuiltinWallpaperId, listBuiltinWallpapers } from '../builtin-wallpapers';
 import type { Wallpaper, ListFilter, WallpaperStyle } from '../../shared/types';
 import * as path from 'path';
 import * as fs from 'fs';
@@ -66,7 +67,9 @@ export function registerWallpaperIpc(): void {
   // 获取壁纸文件的 file:// URL（用于 <video> 等标签直接加载本地大文件）
   ipcMain.handle('wallpaper:getFileUrl', async (_event, id: string) => {
     try {
-      const wallpaper = await wallpaperRepo.findById(id);
+      const wallpaper = isBuiltinWallpaperId(id)
+        ? findBuiltinWallpaper(id)
+        : await wallpaperRepo.findById(id);
       if (!wallpaper) return null;
       const filePath = wallpaper.filePath.replace(/\\/g, '/');
       return `file:///${filePath}`;
@@ -79,7 +82,9 @@ export function registerWallpaperIpc(): void {
   // HTML 壁纸的 filePath 可能是目录，这里统一定位到入口文件
   ipcMain.handle('wallpaper:resolveSkin', async (_event, id: string) => {
     try {
-      const wallpaper = await wallpaperRepo.findById(id);
+      const wallpaper = isBuiltinWallpaperId(id)
+        ? findBuiltinWallpaper(id)
+        : await wallpaperRepo.findById(id);
       if (!wallpaper) return null;
       let target = wallpaper.filePath;
       if (wallpaper.type === 'html') {
@@ -115,6 +120,16 @@ export function registerWallpaperIpc(): void {
       return await wallpaperRepo.findAll(filter);
     } catch (err) {
       console.error('[IPC] Failed to list wallpapers:', err);
+      return [];
+    }
+  });
+
+  // 获取软件自带的只读内置壁纸（不读数据库，不可增删改）
+  ipcMain.handle('library:listBuiltin', async () => {
+    try {
+      return listBuiltinWallpapers();
+    } catch (err) {
+      console.error('[IPC] Failed to list builtin wallpapers:', err);
       return [];
     }
   });
@@ -194,6 +209,9 @@ export function registerWallpaperIpc(): void {
   // 删除壁纸
   ipcMain.handle('library:remove', async (_event, id: string) => {
     try {
+      if (isBuiltinWallpaperId(id)) {
+        return { success: false, error: '内置壁纸为只读，不能删除' };
+      }
       const wallpaper = await wallpaperRepo.findById(id);
       if (wallpaper) {
         fileManager.deleteWallpaper(wallpaper.filePath, wallpaper.id);
@@ -208,6 +226,7 @@ export function registerWallpaperIpc(): void {
   // 更新壁纸信息
   ipcMain.handle('library:update', async (_event, id: string, data: Partial<Wallpaper>) => {
     try {
+      if (isBuiltinWallpaperId(id)) return null;
       const updated = await wallpaperRepo.update(id, data);
       return updated;
     } catch (err) {
@@ -218,6 +237,7 @@ export function registerWallpaperIpc(): void {
   // 切换收藏
   ipcMain.handle('library:toggleFavorite', async (_event, id: string) => {
     try {
+      if (isBuiltinWallpaperId(id)) return { isFavorite: false };
       const isFavorite = await wallpaperRepo.toggleFavorite(id);
       return { isFavorite };
     } catch (err) {

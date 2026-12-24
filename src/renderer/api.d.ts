@@ -63,6 +63,7 @@ export interface AppApi {
   };
   library: {
     list: (filter?: ListFilter) => Promise<Wallpaper[]>;
+    listBuiltin: () => Promise<Wallpaper[]>;
     add: (filePath: string) => Promise<ImportResult>;
     remove: (id: string) => Promise<{ success: boolean; error?: string }>;
     update: (id: string, data: Partial<Wallpaper>) => Promise<Wallpaper>;
