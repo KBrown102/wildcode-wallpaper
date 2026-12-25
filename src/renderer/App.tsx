@@ -70,8 +70,6 @@ export default function App() {
   return (
     <ConfigProvider locale={zhCN} theme={antdConfig}>
       <div className={`app-shell${hasBg ? ' has-skin' : ''}`}>
-        <BackgroundLayer />
-        <TitleBar />
         <div className="app-body">
           <Sidebar />
           <main className="app-content">
@@ -89,6 +87,11 @@ export default function App() {
             </div>
           </main>
         </div>
+        {/* 背景层与窗口按钮排在内容区之后：Chromium 的拖拽区按 DOM 顺序合成，
+            no-drag 必须在 drag 之后出现，否则会被拖拽带盖掉、按钮点不动。
+            视觉层级由 z-index 保证（背景 0、内容 1、按钮 9、控制条 60）。 */}
+        <BackgroundLayer />
+        <TitleBar />
         <CloseDialog open={showCloseDialog} onResponse={handleCloseResponse} />
       </div>
     </ConfigProvider>

@@ -40,7 +40,7 @@ const CloseDialog: React.FC<CloseDialogProps> = ({ open, onResponse }) => {
   };
 
   return (
-    <div style={{
+    <div className="close-dialog-root" style={{
       position: 'fixed', inset: 0, zIndex: 9999,
       background: C.bg, display: 'flex', alignItems: 'center', justifyContent: 'center',
       backdropFilter: 'blur(4px)',

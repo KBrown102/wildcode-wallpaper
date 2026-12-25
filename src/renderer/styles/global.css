@@ -314,6 +314,18 @@ textarea,
   scrollbar-width: thin;
 }
 
+/* 浮层统一 no-drag：弹窗、下拉、提示都挂在 body 末尾，
+   压在上下拖拽带上时必须还能接住点击，否则会被当成拖窗 */
+.close-dialog-root,
+.ant-select-dropdown,
+.ant-dropdown,
+.ant-popover,
+.ant-tooltip,
+.ant-modal-root,
+.ant-message {
+  -webkit-app-region: no-drag;
+}
+
 /* ===== 窗口按钮：悬浮在内容之上的一层，不占布局、切页常驻 ===== */
 
 .app-head {
