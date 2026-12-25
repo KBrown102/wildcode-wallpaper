@@ -1,6 +1,6 @@
 import { ipcMain, BrowserWindow, app } from 'electron';
 import { getSetting, setSetting, getAllSettings } from '../services/settings-service';
-import { getDataDir, resetDataDirCache } from '../config/data-dir';
+import { getDataDir, resetDataDirCache, isInsideInstallDir } from '../config/data-dir';
 
 /**
  * 注册设置相关 IPC 处理器
@@ -30,7 +30,14 @@ export function registerSettingsIpc(): void {
 
   // 设置数据目录（需要重置缓存，重启后生效）
   ipcMain.handle('settings:setDataDir', (_event, dataDir: string) => {
-    setSetting('dataDir', dataDir);
+    const dir = (dataDir || '').trim();
+    if (dir && isInsideInstallDir(dir)) {
+      return {
+        success: false,
+        error: '数据目录不能放在程序安装目录里：覆盖安装或升级会清空该目录，壁纸和生成记录会一起丢。请换到安装目录之外。',
+      };
+    }
+    setSetting('dataDir', dir);
     resetDataDirCache();
     return { success: true };
   });

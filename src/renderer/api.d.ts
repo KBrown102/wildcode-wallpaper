@@ -86,7 +86,7 @@ export interface AppApi {
     get: (key: string) => Promise<unknown>;
     set: (key: string, value: unknown) => Promise<{ success: boolean }>;
     getAll: () => Promise<AppSettings>;
-    setDataDir: (dataDir: string) => Promise<{ success: boolean }>;
+    setDataDir: (dataDir: string) => Promise<{ success: boolean; error?: string }>;
     getDataDir: () => Promise<string>;
   };
   system: {

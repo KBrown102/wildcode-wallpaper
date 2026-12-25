@@ -34,13 +34,33 @@ function readCustomDataDir(): string | null {
       const raw = fs.readFileSync(SETTINGS_PATH, 'utf-8');
       const parsed = JSON.parse(raw);
       if (parsed.dataDir && typeof parsed.dataDir === 'string') {
-        return parsed.dataDir;
+        const dir = parsed.dataDir.trim();
+        if (!dir) return null;
+        // 落在安装目录里的自定义路径一律忽略：NSIS 覆盖安装会先清空安装目录，
+        // 壁纸文件、数据库、缩略图会连同旧程序一起被删掉
+        if (isInsideInstallDir(dir)) {
+          console.warn('[data-dir] 自定义数据目录在安装目录内，覆盖安装会清空，已改用默认目录:', dir);
+          return null;
+        }
+        return dir;
       }
     }
   } catch {
     // ignore
   }
   return null;
+}
+
+/**
+ * 判断目录是否落在程序安装目录内部（或其本身）
+ * - 覆盖安装 / 升级会清空安装目录，数据放这里等于每次升级都丢
+ * - 开发模式不判断：dev 下进程路径是 node_modules 里的 electron，判断没有意义
+ */
+export function isInsideInstallDir(dir: string): boolean {
+  if (!app.isPackaged) return false;
+  const installDir = path.dirname(process.execPath);
+  const rel = path.relative(installDir, path.resolve(dir));
+  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
 }
 
 let cachedDataDir: string | null = null;

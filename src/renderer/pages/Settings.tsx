@@ -162,7 +162,13 @@ const Settings: React.FC = () => {
       let needRestart = false;
       for (const [key, value] of Object.entries(values)) {
         if (key === 'dataDir') {
-          await window.api.settings.setDataDir(value as string);
+          const res = await window.api.settings.setDataDir(value as string);
+          if (!res.success) {
+            // 放在安装目录里会在覆盖安装时被清空，主进程拒绝后这里必须给用户看到原因
+            message.error(res.error || '数据目录不可用');
+            setSaving(false);
+            return;
+          }
           needRestart = true;
         } else {
           await window.api.settings.set(key, value);
@@ -554,7 +560,7 @@ const Settings: React.FC = () => {
           <Form.Item
             label="数据存储位置"
             name="dataDir"
-            tooltip="留空则使用默认路径。修改后需重启应用生效。"
+            tooltip="留空则使用默认路径。修改后需重启应用生效。不要选程序安装目录——覆盖安装会清空该目录，壁纸和生成记录会一起丢。"
           >
             <div style={{ display: 'flex', gap: 8 }}>
               <Input
