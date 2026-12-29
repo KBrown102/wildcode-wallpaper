@@ -25,7 +25,7 @@
 
 ## 下载
 
-到 [Releases](https://github.com/KBrown102/wildcode-wallpaper/releases) 下载 NSIS 安装版或便携版。
+到 [Releases](https://github.com/KBrown102/wildcode-wallpaper/releases) 下载 NSIS 安装版或便携版。官网下载按钮走国内阿里云 OSS 镜像（`wildcode-img/downloads/wallpaper/`，与 Release 同版本同文件）；发版时把安装版、便携版、blockmap 和 `latest.yml` 同名上传一份到 `downloads/wallpaper/`。
 
 ## 快速开始
 
