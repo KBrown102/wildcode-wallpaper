@@ -45,7 +45,7 @@ function getLegacySettingsPath(): string {
 }
 
 /** 一次性迁移旧设置：只复制不删除旧文件，回退旧版本或排查问题时还能找回 */
-function migrateLegacySettings(): void {
+export function ensureSettingsMigrated(): void {
   try {
     const target = getSettingsPath();
     const legacy = getLegacySettingsPath();
@@ -60,7 +60,7 @@ function migrateLegacySettings(): void {
 
 function readSettings(): AppSettings {
   try {
-    migrateLegacySettings();
+    ensureSettingsMigrated();
     const filePath = getSettingsPath();
     if (fs.existsSync(filePath)) {
       const raw = fs.readFileSync(filePath, 'utf-8');

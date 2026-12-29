@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { app } from 'electron';
-import { getSettingsPath } from '../services/settings-service';
+import { ensureSettingsMigrated, getSettingsPath } from '../services/settings-service';
 
 /**
  * 数据目录配置
@@ -28,6 +28,8 @@ function getDefaultDataDir(): string {
 
 function readCustomDataDir(): string | null {
   try {
+    // 数据库可能在第一次读设置之前就初始化数据目录，先把旧 deskcanvas 设置迁过来
+    ensureSettingsMigrated();
     const settingsPath = getSettingsPath();
     if (fs.existsSync(settingsPath)) {
       const raw = fs.readFileSync(settingsPath, 'utf-8');
