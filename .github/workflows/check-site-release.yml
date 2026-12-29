@@ -31,8 +31,8 @@ jobs:
             const problems = [];
             const ver = tag.replace(/^v/, '');
             const hasGithub = html.includes(`releases/download/${tag}/`);
-            const hasMirror = html.includes(`downloads/wallpaper/WildCode-Wallpaper-${ver}-x64.exe`)
-              && html.includes(`downloads/wallpaper/WildCode-Wallpaper-${ver}-portable.exe`);
+            const hasMirror = html.includes(`wallpaper/WildCode-Wallpaper-Setup-${ver}.exe`)
+              && html.includes(`wallpaper/WildCode-Wallpaper-${ver}-portable.exe`);
             if (!hasGithub && !hasMirror) {
               problems.push(`site/index.html 的下载链接没有使用最新 Release ${tag}（GitHub 或 OSS 镜像均可）`);
             }

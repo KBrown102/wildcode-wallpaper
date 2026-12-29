@@ -5,7 +5,7 @@ import { getSetting, setSetting } from './settings-service';
 /**
  * 自动更新。
  *
- * 更新源在 electron-builder.json 的 publish 段（GitHub Releases），打包时
+ * 更新源在 electron-builder.json 的 publish 段（generic provider，指向阿里云下载 OSS 桶），打包时
  * electron-builder 会往 resources 里写 app-update.yml，这里不用再拼地址。
  *
  * 三种情况不做检查：
@@ -75,7 +75,7 @@ function patch(next: Partial<UpdateState>): void {
 function friendlyError(err: unknown): string {
   const raw = err instanceof Error ? err.message : String(err);
   if (/ETIMEDOUT|ECONNRESET|ENOTFOUND|EAI_AGAIN|getaddrinfo/i.test(raw)) {
-    return '连不上 GitHub，网络不通或太慢，可以过会儿再试';
+    return '连不上更新服务器，网络不通或太慢，可以过会儿再试';
   }
   if (/404/.test(raw)) {
     return '没有找到发布版本，可能还没发布过 Release';

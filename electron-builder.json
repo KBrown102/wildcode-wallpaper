@@ -7,9 +7,8 @@
   "electronDist": "node_modules/electron/dist",
   "publish": [
     {
-      "provider": "github",
-      "owner": "KBrown102",
-      "repo": "wildcode-wallpaper"
+      "provider": "generic",
+      "url": "https://wildcode-downloads.oss-cn-chengdu.aliyuncs.com/wallpaper/"
     }
   ],
   "files": [
@@ -27,23 +26,28 @@
     "target": [
       {
         "target": "nsis",
-        "arch": ["x64"]
+        "arch": [
+          "x64"
+        ]
       },
       {
         "target": "portable",
-        "arch": ["x64"]
+        "arch": [
+          "x64"
+        ]
       }
     ],
     "icon": "build/icon.ico",
     "executableName": "WildCodeWallpaper",
-    "artifactName": "WildCode-Wallpaper-${version}-${arch}.${ext}"
+    "artifactName": "WildCode-Wallpaper-${version}-portable.exe"
   },
   "nsis": {
     "oneClick": false,
     "allowToChangeInstallationDirectory": true,
     "createDesktopShortcut": true,
     "createStartMenuShortcut": true,
-    "shortcutName": "WildCode 桌面壁纸"
+    "shortcutName": "WildCode 桌面壁纸",
+    "artifactName": "WildCode-Wallpaper-Setup-${version}.exe"
   },
   "portable": {
     "artifactName": "WildCode-Wallpaper-${version}-portable.exe"

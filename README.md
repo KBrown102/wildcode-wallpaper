@@ -25,7 +25,7 @@
 
 ## 下载
 
-到 [Releases](https://github.com/KBrown102/wildcode-wallpaper/releases) 下载 NSIS 安装版或便携版。官网下载按钮走国内阿里云 OSS 镜像（`wildcode-img/downloads/wallpaper/`，与 Release 同版本同文件）；发版时把安装版、便携版、blockmap 和 `latest.yml` 同名上传一份到 `downloads/wallpaper/`。
+到 [Releases](https://github.com/KBrown102/wildcode-wallpaper/releases) 下载 NSIS 安装版或便携版。官网下载按钮走阿里云下载专用 OSS 桶（`wildcode-downloads/wallpaper/`，与 Release 同版本同文件）；自动更新也走该 OSS 目录（`publish` 为 generic provider）。发版时把安装包、便携版、blockmap、`latest.yml` 和 `SHA256SUMS-<version>.txt` 同名上传到 `wildcode-downloads` 桶的 `wallpaper/`。
 
 ## 快速开始
 
@@ -49,7 +49,7 @@ npm run build
 
 产物在 `release/`：
 
-- `WildCode-Wallpaper-<version>-x64.exe` — NSIS 安装版（可选安装目录、建桌面快捷方式）
+- `WildCode-Wallpaper-Setup-<version>.exe` — NSIS 安装版（可选安装目录、建桌面快捷方式）
 - `WildCode-Wallpaper-<version>-portable.exe` — 便携版
 
 `build/icon.ico` 已随仓库提供（16/24/32/48/64/128/256 多尺寸），源图只有一张：

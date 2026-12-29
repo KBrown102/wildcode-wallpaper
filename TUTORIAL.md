@@ -6,7 +6,7 @@
 
 到 GitHub Releases 下载：
 
-- `WildCode-Wallpaper-<版本>-x64.exe` — 安装版，可选安装目录、建桌面快捷方式
+- `WildCode-Wallpaper-Setup-<版本>.exe` — 安装版，可选安装目录、建桌面快捷方式
 - `WildCode-Wallpaper-<版本>-portable.exe` — 便携版，双击即用，不写注册表
 
 当前版本没有代码签名，Windows SmartScreen 会提示「Windows 已保护你的电脑」。点「更多信息」→「仍要运行」。
