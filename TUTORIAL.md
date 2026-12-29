@@ -69,7 +69,7 @@ HTML 和视频壁纸是注入到 Explorer 的 WorkerW 层，能和桌面图标�
 3. **Base URL**：OpenAI 兼容接口地址，例如 `https://api.deepseek.com/v1`
 4. **模型**：默认 `deepseek-chat`，换模型直接改文本框
 
-配置保存在本机 `%APPDATA%\deskcanvas\settings.json`，不上传。注意：**图片生成**需要能调生图模型的接口（如 DALL·E 3），**HTML 生成**需要对话模型，两者要求不同。HTML 生成只支持对话模型，用生图模型会失败。
+配置保存在本机 `%APPDATA%\WildCode\Wallpaper\settings.json`（首次启动会从旧版 `%APPDATA%\deskcanvas\settings.json` 复制迁移），不上传。注意：**图片生成**需要能调生图模型的接口（如 DALL·E 3），**HTML 生成**需要对话模型，两者要求不同。HTML 生成只支持对话模型，用生图模型会失败。
 
 ### 生成
 

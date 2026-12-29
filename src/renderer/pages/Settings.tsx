@@ -767,6 +767,40 @@ const Settings: React.FC = () => {
           </Button>
         </div>
       </Card>
+
+      {/* WildCode 桌面系列 */}
+      <Card
+        size="small"
+        style={{ background: C.card, borderColor: C.border, gridColumn: '1 / -1' }}
+        styles={{ body: { padding: '20px 24px' } }}
+      >
+        <div style={{ color: C.text, fontSize: 15, fontWeight: 500, marginBottom: 4 }}>
+          WildCode 桌面系列
+        </div>
+        <div style={{ color: C.text3, fontSize: 12, marginBottom: 12 }}>
+          桌面壁纸 · 工具箱 · 桌面整理 · 获客雷达，各有独立官网与安装包，都收在 wildcode.cn。
+        </div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          {[
+            ['桌面壁纸', 'https://wallpaper.wildcode.cn'],
+            ['工具箱', 'https://toolbox.wildcode.cn'],
+            ['桌面整理', 'https://organizer.wildcode.cn'],
+            ['获客雷达', 'https://leadradar.wildcode.cn'],
+            ['WildCode 主页', 'https://wildcode.cn'],
+            ['GitHub 仓库', 'https://github.com/KBrown102/wildcode-wallpaper'],
+          ].map(([label, url]) => (
+            <Button
+              key={url}
+              size="small"
+              onClick={() => window.open(url, '_blank', 'noopener')}
+              style={{ background: 'var(--surface-04)', color: C.text2, borderColor: C.border }}
+            >
+              {label}
+            </Button>
+          ))}
+          <span style={{ color: C.text3, fontSize: 11.5, marginLeft: 4 }}>反馈邮箱 835311973@qq.com</span>
+        </div>
+      </Card>
       </div>
 
       <Divider style={{ borderColor: C.border, margin: '20px 0 16px' }} />
