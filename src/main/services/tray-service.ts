@@ -48,6 +48,18 @@ export function initTray(onShowWindow: () => void, onQuit: () => void): void {
 }
 
 /**
+ * 首次「关闭窗口收进托盘」时弹一次系统托盘气泡，提示程序还在后台运行。
+ * 托盘未初始化或系统不支持气泡时静默失败，不影响关窗。
+ */
+export function showTrayTip(title: string, content: string): void {
+  try {
+    tray?.displayBalloon({ iconType: 'info', title, content });
+  } catch (err) {
+    console.warn('[Tray] Failed to show balloon:', err);
+  }
+}
+
+/**
  * 销毁托盘
  */
 export function destroyTray(): void {

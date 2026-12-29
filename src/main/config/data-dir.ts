@@ -1,17 +1,15 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { app } from 'electron';
+import { getSettingsPath } from '../services/settings-service';
 
 /**
  * 数据目录配置
  * - 开发模式（未打包）：项目根目录下的 data/ 文件夹
  * - 生产模式（打包后）：用户目录下的 WildCodeWallpaper/，
  *   早期版本用的是 DeskCanvas/，检测到旧目录则继续用它，避免老用户数据"丢失"
- * - 用户可在设置中自定义，自定义路径存储在 AppData/deskcanvas/settings.json 的 dataDir 字段
+ * - 用户可在设置中自定义，自定义路径存储在 %APPDATA%/WildCode/Wallpaper/settings.json 的 dataDir 字段
  */
-
-// 目录名保持 deskcanvas 不变：改名后若换路径，用户已存的 API Key 与配置会读不到
-const SETTINGS_PATH = path.join(app.getPath('appData'), 'deskcanvas', 'settings.json');
 
 function getDefaultDataDir(): string {
   if (!app.isPackaged) {
@@ -30,8 +28,9 @@ function getDefaultDataDir(): string {
 
 function readCustomDataDir(): string | null {
   try {
-    if (fs.existsSync(SETTINGS_PATH)) {
-      const raw = fs.readFileSync(SETTINGS_PATH, 'utf-8');
+    const settingsPath = getSettingsPath();
+    if (fs.existsSync(settingsPath)) {
+      const raw = fs.readFileSync(settingsPath, 'utf-8');
       const parsed = JSON.parse(raw);
       if (parsed.dataDir && typeof parsed.dataDir === 'string') {
         const dir = parsed.dataDir.trim();

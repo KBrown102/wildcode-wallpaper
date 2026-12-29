@@ -20,7 +20,8 @@ const DEFAULT_SETTINGS: AppSettings = {
   autoStart: false,
   language: 'zh',
   dataDir: '',
-  closeBehavior: 'ask',
+  closeBehavior: 'tray',
+  trayCloseTipShown: false,
   theme: 'rock',
   accent: '',
   skinId: '',
@@ -34,12 +35,32 @@ const DEFAULT_SETTINGS: AppSettings = {
 
 const SETTINGS_FILE = 'settings.json';
 
-function getSettingsPath(): string {
+/** 设置文件统一放在 %APPDATA%\WildCode\Wallpaper；旧版在 %APPDATA%\deskcanvas */
+export function getSettingsPath(): string {
+  return path.join(app.getPath('appData'), 'WildCode', 'Wallpaper', SETTINGS_FILE);
+}
+
+function getLegacySettingsPath(): string {
   return path.join(app.getPath('appData'), 'deskcanvas', SETTINGS_FILE);
+}
+
+/** 一次性迁移旧设置：只复制不删除旧文件，回退旧版本或排查问题时还能找回 */
+function migrateLegacySettings(): void {
+  try {
+    const target = getSettingsPath();
+    const legacy = getLegacySettingsPath();
+    if (fs.existsSync(target) || !fs.existsSync(legacy)) return;
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.copyFileSync(legacy, target);
+    console.log('[Settings] Migrated legacy settings:', legacy, '->', target);
+  } catch (err) {
+    console.error('[Settings] Failed to migrate legacy settings:', err);
+  }
 }
 
 function readSettings(): AppSettings {
   try {
+    migrateLegacySettings();
     const filePath = getSettingsPath();
     if (fs.existsSync(filePath)) {
       const raw = fs.readFileSync(filePath, 'utf-8');
@@ -55,6 +76,7 @@ function readSettings(): AppSettings {
 function writeSettings(settings: AppSettings): void {
   try {
     const filePath = getSettingsPath();
+    fs.mkdirSync(path.dirname(filePath), { recursive: true });
     fs.writeFileSync(filePath, JSON.stringify(settings, null, 2), 'utf-8');
   } catch (err) {
     console.error('[Settings] Failed to write settings:', err);

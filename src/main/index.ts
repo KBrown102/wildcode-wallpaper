@@ -3,7 +3,7 @@ import { join } from 'path';
 import { registerAllIpcHandlers } from './ipc';
 import { getDatabase, closeDatabase } from './database/db';
 import { getWallpaperManager } from './wallpaper/wallpaper-manager';
-import { initTray, destroyTray } from './services/tray-service';
+import { initTray, destroyTray, showTrayTip } from './services/tray-service';
 import { initUpdater, scheduleBackgroundCheck } from './services/update-service';
 import { getSetting, setSetting } from './services/settings-service';
 import { getDataDir } from './config/data-dir';
@@ -22,6 +22,18 @@ if (!app.isPackaged) {
 let mainWindow: BrowserWindow | null = null;
 let forceQuit = false; // true 时真正退出，false 时关窗口只最小化到托盘
 let dialogShowing = false; // 防止重复触发关闭弹窗
+
+/** 收进托盘；默认行为下第一次收托盘用气泡告知壁纸仍在后台运行 */
+function hideMainWindowToTray(showFirstTip: boolean): void {
+  mainWindow?.hide();
+  if (showFirstTip && !getSetting('trayCloseTipShown')) {
+    setSetting('trayCloseTipShown', true);
+    showTrayTip(
+      'WildCode 桌面壁纸仍在运行',
+      '壁纸会继续在桌面显示。双击右下角托盘图标可重新打开主窗口，右键托盘图标可退出程序。',
+    );
+  }
+}
 
 function createWindow(): void {
   // 启动底色跟用户选的主题走，否则选松风主题启动时先闪一下岩灰色
@@ -116,7 +128,7 @@ function createWindow(): void {
     const behavior = getSetting('closeBehavior') as string;
 
     if (behavior === 'tray') {
-      mainWindow?.hide();
+      hideMainWindowToTray(true);
     } else if (behavior === 'quit') {
       forceQuit = true;
       mainWindow?.close();
@@ -169,7 +181,7 @@ app.whenReady().then(async () => {
       setSetting('closeBehavior', action);
     }
     if (action === 'tray') {
-      mainWindow?.hide();
+      hideMainWindowToTray(false);
     } else if (action === 'quit') {
       forceQuit = true;
       mainWindow?.close();

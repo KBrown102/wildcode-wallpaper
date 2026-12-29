@@ -1,6 +1,6 @@
 {
   "appId": "com.wildcode.wallpaper",
-  "productName": "WildCode桌面壁纸",
+  "productName": "WildCode 桌面壁纸",
   "directories": {
     "output": "release"
   },

@@ -98,8 +98,10 @@ export interface AppSettings {
   language: 'zh' | 'en';
   // 数据存储位置（留空则使用默认路径）
   dataDir: string;
-  // 关闭窗口行为：ask=每次询问、tray=最小化到托盘、quit=直接退出
+  // 关闭窗口行为：默认 tray=最小化到托盘，可选 ask=每次询问、quit=直接退出
   closeBehavior: 'ask' | 'tray' | 'quit';
+  // 首次「关窗收托盘」的托盘提示是否已经显示过
+  trayCloseTipShown: boolean;
   // 外观：主题 id（rock/sea/pine/sand/paper）与自定义强调色
   theme: string;
   accent: string;
