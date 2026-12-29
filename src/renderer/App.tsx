@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect, useMemo } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { ConfigProvider, theme, message } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
 import { Sidebar } from './components/Layout/Sidebar';
@@ -22,6 +22,7 @@ message.config({ top: 44 });
 
 export default function App() {
   const [showCloseDialog, setShowCloseDialog] = useState(false);
+  const navigate = useNavigate();
   const { themeId, accent, hydrate } = useTheme();
   const skinMedia = useSkin((s) => s.media);
   const hydrateSkin = useSkin((s) => s.hydrate);
@@ -40,6 +41,16 @@ export default function App() {
     window.api.system.onCloseDialog?.(handler);
     return () => window.api.system.offCloseDialog?.(handler);
   }, []);
+
+  useEffect(() => {
+    const off = window.api.system.onShowUpdatePage?.(() => {
+      navigate('/settings');
+      setTimeout(() => {
+        document.getElementById('updates')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 180);
+    });
+    return () => off?.();
+  }, [navigate]);
 
   const handleCloseResponse = useCallback(async (action: 'tray' | 'quit' | 'cancel', remember: boolean) => {
     setShowCloseDialog(false);

@@ -2,6 +2,7 @@ import { Tray, Menu, nativeImage, app } from 'electron';
 import type { NativeImage } from 'electron';
 import * as path from 'path';
 import * as fs from 'fs';
+import { getSetting, setSetting, applyAutoStart } from './settings-service';
 
 /**
  * 系统托盘服务
@@ -10,16 +11,72 @@ import * as fs from 'fs';
 
 const APP_TITLE = 'WildCode 桌面壁纸';
 
+export interface TrayHandlers {
+  onShowWindow: () => void;
+  onQuit: () => void;
+  onCheckUpdate: () => void;
+}
+
 let tray: Tray | null = null;
+let handlers: TrayHandlers | null = null;
+
+/** 按当前设置重建右键菜单（托盘里切换开关后立即刷新勾选状态） */
+export function refreshTrayMenu(): void {
+  if (!tray || !handlers) return;
+  const autoStart = !!getSetting('autoStart');
+  const closeToTray = getSetting('closeBehavior') === 'tray';
+  const contextMenu = Menu.buildFromTemplate([
+    {
+      label: '显示主窗口',
+      click: () => handlers?.onShowWindow(),
+    },
+    { type: 'separator' },
+    {
+      label: '开机自动启动',
+      type: 'checkbox',
+      checked: autoStart,
+      click: () => {
+        const next = !!!getSetting('autoStart');
+        setSetting('autoStart', next);
+        applyAutoStart(next);
+        refreshTrayMenu();
+      },
+    },
+    {
+      label: '关闭窗口时收进托盘',
+      type: 'checkbox',
+      checked: closeToTray,
+      click: () => {
+        const next = getSetting('closeBehavior') === 'tray' ? 'quit' : 'tray';
+        setSetting('closeBehavior', next);
+        refreshTrayMenu();
+      },
+    },
+    {
+      label: '检查更新',
+      click: () => handlers?.onCheckUpdate(),
+    },
+    { type: 'separator' },
+    {
+      label: `退出 ${APP_TITLE}`,
+      click: () => handlers?.onQuit(),
+    },
+  ]);
+
+  tray.setContextMenu(contextMenu);
+}
 
 /**
  * 初始化系统托盘
- * @param onShowWindow 显示主窗口的回调
- * @param onQuit 退出应用的回调
  */
-export function initTray(onShowWindow: () => void, onQuit: () => void): void {
-  if (tray) return; // 已初始化
+export function initTray(nextHandlers: TrayHandlers): void {
+  if (tray) {
+    handlers = nextHandlers;
+    refreshTrayMenu();
+    return;
+  }
 
+  handlers = nextHandlers;
   const iconPath = getTrayIconPath();
   const icon = createTrayIcon(iconPath);
 
@@ -28,23 +85,10 @@ export function initTray(onShowWindow: () => void, onQuit: () => void): void {
 
   // 双击托盘图标显示主窗口
   tray.on('double-click', () => {
-    onShowWindow();
+    handlers?.onShowWindow();
   });
 
-  // 右键菜单
-  const contextMenu = Menu.buildFromTemplate([
-    {
-      label: '显示主窗口',
-      click: () => onShowWindow(),
-    },
-    { type: 'separator' },
-    {
-      label: `退出 ${APP_TITLE}`,
-      click: () => onQuit(),
-    },
-  ]);
-
-  tray.setContextMenu(contextMenu);
+  refreshTrayMenu();
 }
 
 /**
@@ -66,6 +110,7 @@ export function destroyTray(): void {
   if (tray) {
     tray.destroy();
     tray = null;
+    handlers = null;
   }
 }
 

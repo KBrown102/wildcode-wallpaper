@@ -3,8 +3,8 @@ import { join } from 'path';
 import { registerAllIpcHandlers } from './ipc';
 import { getDatabase, closeDatabase } from './database/db';
 import { getWallpaperManager } from './wallpaper/wallpaper-manager';
-import { initTray, destroyTray, showTrayTip } from './services/tray-service';
-import { initUpdater, scheduleBackgroundCheck } from './services/update-service';
+import { initTray, refreshTrayMenu, destroyTray, showTrayTip } from './services/tray-service';
+import { initUpdater, scheduleBackgroundCheck, checkForUpdates, isPortable } from './services/update-service';
 import { getSetting, setSetting } from './services/settings-service';
 import { getDataDir } from './config/data-dir';
 import { findTheme } from '../shared/theme';
@@ -22,6 +22,39 @@ if (!app.isPackaged) {
 let mainWindow: BrowserWindow | null = null;
 let forceQuit = false; // true 时真正退出，false 时关窗口只最小化到托盘
 let dialogShowing = false; // 防止重复触发关闭弹窗
+
+function showMainWindow(): void {
+  if (!mainWindow) return;
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.show();
+  mainWindow.focus();
+}
+
+/** 托盘菜单里点「检查更新」：结果用托盘气泡反馈，有新版本则打开设置页 */
+async function handleTrayCheckUpdate(): Promise<void> {
+  if (!app.isPackaged) {
+    showTrayTip('开发模式不检查更新', '托盘里的检查更新只在安装版生效。');
+    return;
+  }
+  if (isPortable()) {
+    showTrayTip('便携版不支持自动更新', '请使用安装版，或到 GitHub Releases 下载新版。');
+    return;
+  }
+
+  showTrayTip('正在检查更新', 'WildCode 桌面壁纸正在后台检查新版本…');
+  const result = await checkForUpdates();
+  if (result.stage === 'available') {
+    showTrayTip(`发现新版本 v${result.latest}`, '已打开设置页，在「检查更新」里下载安装。');
+    showMainWindow();
+    mainWindow?.webContents.send('window:show-update-page');
+  } else if (result.stage === 'up-to-date') {
+    showTrayTip('已经是最新版本', `当前版本 v${app.getVersion()}，没有可更新的版本。`);
+  } else if (result.stage === 'error') {
+    showTrayTip('检查更新失败', result.message || '网络异常，过会儿再试。');
+  } else {
+    showTrayTip('检查更新', result.message || '暂时无法检查更新。');
+  }
+}
 
 /** 收进托盘；默认行为下第一次收托盘用气泡告知壁纸仍在后台运行 */
 function hideMainWindowToTray(showFirstTip: boolean): void {
@@ -168,17 +201,19 @@ app.whenReady().then(async () => {
   initUpdater();
   scheduleBackgroundCheck();
 
-  // 初始化系统托盘：双击显示主窗口，右键菜单可退出
-  initTray(
-    () => { mainWindow?.show(); mainWindow?.focus(); },
-    () => { forceQuit = true; mainWindow?.close(); },
-  );
+  // 初始化系统托盘：显示主窗口、自启/收托盘开关、检查更新与退出
+  initTray({
+    onShowWindow: showMainWindow,
+    onQuit: () => { forceQuit = true; mainWindow?.close(); },
+    onCheckUpdate: () => { void handleTrayCheckUpdate(); },
+  });
 
   // 处理渲染进程的关闭弹窗回传
   ipcMain.handle('window:close-response', (_event, action: string, remember: boolean) => {
     dialogShowing = false;
     if (remember && action !== 'cancel') {
       setSetting('closeBehavior', action);
+      refreshTrayMenu();
     }
     if (action === 'tray') {
       hideMainWindowToTray(false);

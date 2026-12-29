@@ -88,6 +88,7 @@ export interface AppApi {
     getAll: () => Promise<AppSettings>;
     setDataDir: (dataDir: string) => Promise<{ success: boolean; error?: string }>;
     getDataDir: () => Promise<string>;
+    onChanged: (callback: (key: string, value: unknown) => void) => () => void;
   };
   system: {
     getScreenInfo: () => Promise<ScreenInfo>;
@@ -103,6 +104,7 @@ export interface AppApi {
     onCloseDialog: (callback: () => void) => void;
     offCloseDialog: (callback: () => void) => void;
     sendCloseResponse: (action: string, remember: boolean) => Promise<{ success: boolean }>;
+    onShowUpdatePage: (callback: () => void) => () => void;
   };
   update: {
     getState: () => Promise<UpdateState>;

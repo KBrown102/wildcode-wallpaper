@@ -141,6 +141,16 @@ const Settings: React.FC = () => {
     loadSettings();
   }, []);
 
+  // 托盘菜单也能切开机自启 / 关窗收托盘，这里保持设置页勾选同步
+  useEffect(() => {
+    const off = window.api.settings.onChanged?.((key, value) => {
+      if (key === 'autoStart' || key === 'closeBehavior') {
+        form.setFieldsValue({ [key]: value });
+      }
+    });
+    return () => off?.();
+  }, [form]);
+
   const loadSettings = async () => {
     setLoading(true);
     try {
@@ -591,6 +601,7 @@ const Settings: React.FC = () => {
 
       {/* 软件更新 */}
       <Card
+        id="updates"
         size="small"
         style={{ background: C.card, borderColor: C.border, gridColumn: '1 / -1' }}
         styles={{ body: { padding: '20px 24px' } }}

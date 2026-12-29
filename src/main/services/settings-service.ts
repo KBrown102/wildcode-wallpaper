@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { app } from 'electron';
+import { app, BrowserWindow } from 'electron';
 import type { AppSettings } from '../../shared/types';
 
 /**
@@ -101,7 +101,19 @@ export function setSetting(key: keyof AppSettings, value: unknown): void {
   (settings as any)[key] = value;
   cachedSettings = settings;
   writeSettings(settings);
+  for (const win of BrowserWindow.getAllWindows()) {
+    if (!win.isDestroyed()) win.webContents.send('settings:changed', key, value);
+  }
   console.log(`[Settings] Updated: ${key} = ${typeof value === 'string' && value.length > 20 ? value.slice(0, 20) + '...' : value}`);
+}
+
+/** 同步系统开机自启项；设置页与托盘菜单共用，避免两处逻辑分叉 */
+export function applyAutoStart(enabled: boolean): void {
+  app.setLoginItemSettings({
+    openAtLogin: !!enabled,
+    // 使用绝对路径，避免开机时 Electron 在 System32 下查找入口文件
+    args: !app.isPackaged ? [app.getAppPath()] : [],
+  });
 }
 
 export function getAllSettings(): AppSettings {

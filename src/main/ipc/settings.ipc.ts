@@ -1,6 +1,7 @@
-import { ipcMain, BrowserWindow, app } from 'electron';
-import { getSetting, setSetting, getAllSettings } from '../services/settings-service';
+import { ipcMain, BrowserWindow } from 'electron';
+import { getSetting, setSetting, getAllSettings, applyAutoStart } from '../services/settings-service';
 import { getDataDir, resetDataDirCache, isInsideInstallDir } from '../config/data-dir';
+import { refreshTrayMenu } from '../services/tray-service';
 
 /**
  * 注册设置相关 IPC 处理器
@@ -14,12 +15,10 @@ export function registerSettingsIpc(): void {
     setSetting(key as any, value);
     // 开机自启需要同步更新系统登录项
     if (key === 'autoStart') {
-      const isDev = !app.isPackaged;
-      app.setLoginItemSettings({
-        openAtLogin: value as boolean,
-        // 使用绝对路径，避免开机时 Electron 在 System32 下查找入口文件
-        args: isDev ? [app.getAppPath()] : [],
-      });
+      applyAutoStart(!!value);
+    }
+    if (key === 'autoStart' || key === 'closeBehavior') {
+      refreshTrayMenu();
     }
     return { success: true };
   });

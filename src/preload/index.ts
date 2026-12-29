@@ -178,6 +178,12 @@ contextBridge.exposeInMainWorld('api', {
       ipcRenderer.invoke('settings:setDataDir', dataDir),
     getDataDir: () =>
       ipcRenderer.invoke('settings:getDataDir'),
+    // 托盘里切换开机自启/收托盘时同步设置页表单
+    onChanged: (callback: (key: string, value: unknown) => void) => {
+      const listener = (_e: unknown, key: string, value: unknown) => callback(key, value);
+      ipcRenderer.on('settings:changed', listener);
+      return () => ipcRenderer.removeListener('settings:changed', listener);
+    },
   },
 
   // 系统
@@ -215,6 +221,12 @@ contextBridge.exposeInMainWorld('api', {
     },
     sendCloseResponse: (action: string, remember: boolean) =>
       ipcRenderer.invoke('window:close-response', action, remember),
+    // 托盘里检查到新版本时，让渲染进程跳到设置页的更新区
+    onShowUpdatePage: (callback: () => void) => {
+      const listener = () => callback();
+      ipcRenderer.on('window:show-update-page', listener);
+      return () => ipcRenderer.removeListener('window:show-update-page', listener);
+    },
   },
 
   // 自动更新
