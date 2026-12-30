@@ -21,14 +21,17 @@ function getFfmpegPath(): string {
   }
 }
 
-/** 获取 ffprobe 可执行文件路径（与 ffmpeg 同目录） */
-function getFfprobePath(): string {
-  const ffmpegPath = getFfmpegPath();
-  const dir = path.dirname(ffmpegPath);
-  const probeName = process.platform === 'win32' ? 'ffprobe.exe' : 'ffprobe';
-  const probePath = path.join(dir, probeName);
-  if (fs.existsSync(probePath)) return probePath;
-  return 'ffprobe';
+/** 获取 ffprobe 可执行文件路径（仅认 ffmpeg 同目录的 ffprobe，没有则返回 null） */
+function getFfprobePath(): string | null {
+  try {
+    const ffmpegPath = getFfmpegPath();
+    const dir = path.dirname(ffmpegPath);
+    const probeName = process.platform === 'win32' ? 'ffprobe.exe' : 'ffprobe';
+    const probePath = path.join(dir, probeName);
+    return fs.existsSync(probePath) ? probePath : null;
+  } catch {
+    return null;
+  }
 }
 
 /** 支持的 Chromium 可播放视频格式 */
@@ -45,14 +48,28 @@ export function isChromiumPlayable(filePath: string): boolean {
 }
 
 /**
- * 获取视频时长和分辨率（使用 ffprobe）
+ * 获取视频时长和分辨率
+ * 优先用 ffprobe（若与 ffmpeg 同目录存在）；没有就用 ffmpeg 自身读元信息，
+ * 免得为了十几 KB 的字段再塞一个几十 MB 的二进制进安装包。
  */
 export async function getVideoInfo(videoPath: string): Promise<{
   duration: number;
   width: number;
   height: number;
 } | null> {
+  const viaProbe = await getVideoInfoByProbe(videoPath);
+  if (viaProbe) return viaProbe;
+  return getVideoInfoByFfmpeg(videoPath);
+}
+
+/** ffprobe 路线（打包环境没有 ffprobe，会走下面的 ffmpeg 路线） */
+function getVideoInfoByProbe(videoPath: string): Promise<{
+  duration: number;
+  width: number;
+  height: number;
+} | null> {
   const ffprobe = getFfprobePath();
+  if (!ffprobe) return Promise.resolve(null);
 
   return new Promise((resolve) => {
     execFile(ffprobe, [
@@ -79,6 +96,44 @@ export async function getVideoInfo(videoPath: string): Promise<{
       } catch {
         resolve(null);
       }
+    });
+  });
+}
+
+/** ffmpeg 路线：`ffmpeg -i` 的 stderr 里就有 Duration 和视频流尺寸 */
+function getVideoInfoByFfmpeg(videoPath: string): Promise<{
+  duration: number;
+  width: number;
+  height: number;
+} | null> {
+  const ffmpeg = getFfmpegPath();
+
+  return new Promise((resolve) => {
+    execFile(ffmpeg, ['-hide_banner', '-i', videoPath], { timeout: 20000 }, (_err, _stdout, stderr) => {
+      const text = String(stderr || '');
+      // Duration: 00:00:05.18
+      const durMatch = text.match(/Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)/);
+      // Stream #0:0: Video: h264 ..., 1280x720 [SAR 1:1 DAR 16:9]
+      let width = 0;
+      let height = 0;
+      for (const line of text.split(/\r?\n/)) {
+        if (!line.includes('Video:')) continue;
+        const sizeMatch = line.match(/(\d{2,5})x(\d{2,5})/);
+        if (sizeMatch) {
+          width = parseInt(sizeMatch[1], 10);
+          height = parseInt(sizeMatch[2], 10);
+          break;
+        }
+      }
+
+      if (!durMatch || !width || !height) {
+        console.error('[VideoThumbnail] ffmpeg metadata parse failed');
+        resolve(null);
+        return;
+      }
+
+      const seconds = Number(durMatch[1]) * 3600 + Number(durMatch[2]) * 60 + Number(durMatch[3]);
+      resolve({ duration: Math.round(seconds), width, height });
     });
   });
 }

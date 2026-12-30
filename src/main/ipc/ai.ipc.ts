@@ -1,6 +1,6 @@
 import { ipcMain } from 'electron';
 import { getAIService } from '../services/ai-service';
-import type { ImageGenParams, HTMLGenParams } from '../../shared/types';
+import type { ImageGenParams, HTMLGenParams, VideoGenParams } from '../../shared/types';
 
 /**
  * 注册 AI 生成相关 IPC 处理器
@@ -22,6 +22,20 @@ export function registerAIIpc(): void {
   ipcMain.handle('ai:generateHTML', async (_event, params: HTMLGenParams) => {
     try {
       const result = await aiService.generateHTML(params);
+      return { success: true, generation: result };
+    } catch (err) {
+      return { success: false, error: err instanceof Error ? err.message : String(err) };
+    }
+  });
+
+  // 生成视频壁纸（异步任务，进度实时推回发起请求的窗口）
+  ipcMain.handle('ai:generateVideo', async (event, params: VideoGenParams) => {
+    try {
+      const result = await aiService.generateVideo(params, (p) => {
+        if (!event.sender.isDestroyed()) {
+          event.sender.send('ai:videoProgress', p);
+        }
+      });
       return { success: true, generation: result };
     } catch (err) {
       return { success: false, error: err instanceof Error ? err.message : String(err) };

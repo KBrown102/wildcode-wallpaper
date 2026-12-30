@@ -27,6 +27,9 @@ const Gallery: React.FC = () => {
   const [editingTagId, setEditingTagId] = useState<string | null>(null);
   const [customTagInput, setCustomTagInput] = useState('');
   const customTagRef = useRef<HTMLInputElement>(null);
+  // 拖拽排序
+  const [dragId, setDragId] = useState<string | null>(null);
+  const didDragRef = useRef(false);
 
   /** 点空白处收起所有浮层 */
   useEffect(() => {
@@ -159,6 +162,7 @@ const Gallery: React.FC = () => {
   /** 设为壁纸 / 取消壁纸 */
   const handleApply = async (wp: Wallpaper) => {
     if (editingTagId) return;
+    if (didDragRef.current) { didDragRef.current = false; return; }
     if (activeWallpaperId === wp.id) {
       setApplyingId(wp.id);
       try {
@@ -196,6 +200,49 @@ const Gallery: React.FC = () => {
     setWallpapers(prev => prev.map(wp =>
       wp.id === id ? { ...wp, isFavorite: result.isFavorite } : wp
     ));
+  };
+
+  // ─── 拖拽调整顺序（内置壁纸固定在前，不参与） ──
+
+  const handleDragStart = (e: React.DragEvent, id: string) => {
+    setDragId(id);
+    didDragRef.current = true;
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', id);
+  };
+
+  /** 拖到某张卡片上时实时挪位：落点在卡片上半就插到它前面，下半就插到它后面 */
+  const handleDragOverCard = (e: React.DragEvent, targetId: string) => {
+    if (!dragId || dragId === targetId) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const dropAfter = e.clientY > rect.top + rect.height / 2;
+
+    setWallpapers(prev => {
+      const from = prev.findIndex(w => w.id === dragId);
+      if (from < 0 || !prev.some(w => w.id === targetId)) return prev;
+
+      const next = [...prev];
+      const [moved] = next.splice(from, 1);
+      const to = next.findIndex(w => w.id === targetId);
+      next.splice(dropAfter ? to + 1 : to, 0, moved);
+
+      const before = prev.map(w => w.id).join(',');
+      const after = next.map(w => w.id).join(',');
+      return before === after ? prev : next;
+    });
+  };
+
+  const handleDragEnd = async () => {
+    setDragId(null);
+    if (wallpapers.length === 0) return;
+    const ids = wallpapers.map(w => w.id);
+    const result = await window.api.library.reorder(ids);
+    if (result && !result.success) {
+      console.error('保存壁纸顺序失败:', result.error);
+      await loadWallpapers();
+    }
   };
 
   const handleDelete = async (id: string) => {
@@ -297,9 +344,14 @@ const Gallery: React.FC = () => {
           return (
             <div
               key={wp.id}
-              className={`lib-card${isActive ? ' selected' : ''}`}
+              className={`lib-card${isActive ? ' selected' : ''}${dragId === wp.id ? ' dragging' : ''}`}
               onClick={() => handleApply(wp)}
-              title={builtin ? `${wp.name}（内置，只读）` : `${wp.name} · 点击设为壁纸`}
+              draggable={!builtin}
+              onDragStart={builtin ? undefined : (e) => handleDragStart(e, wp.id)}
+              onDragOver={builtin ? undefined : (e) => handleDragOverCard(e, wp.id)}
+              onDragEnd={builtin ? undefined : handleDragEnd}
+              style={builtin ? undefined : { cursor: dragId ? 'grabbing' : 'grab', opacity: dragId === wp.id ? 0.45 : 1 }}
+              title={builtin ? `${wp.name}（内置，只读）` : `${wp.name} · 点击设为壁纸，拖动可调整顺序`}
             >
               <div className="lib-thumb">
                 {thumb ? (

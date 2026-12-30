@@ -65,7 +65,8 @@ export async function getDatabase(): Promise<SqlJsDatabase> {
         isFavorite    INTEGER DEFAULT 0,
         isAIGenerated INTEGER DEFAULT 0,
         createdAt     TEXT DEFAULT (datetime('now', 'localtime')),
-        lastUsedAt    TEXT
+        lastUsedAt    TEXT,
+        sortOrder     INTEGER
       )
     `);
     newDb.run(`
@@ -81,18 +82,58 @@ export async function getDatabase(): Promise<SqlJsDatabase> {
     console.log('[Database] Migration complete');
   }
 
-  // 补充 duration 列（如果缺失）
-  if (!needsMigration) {
+  // 补充增量列（duration / sortOrder，老库升级时可能缺失）
+  {
     const infoResult = newDb.exec("PRAGMA table_info(wallpapers)");
     if (infoResult.length > 0) {
       const cols = infoResult[0].values as unknown[][];
-      const hasDuration = cols.some((c: unknown[]) => c[1] === 'duration');
-      if (!hasDuration) {
+      let added = false;
+      if (!cols.some((c: unknown[]) => c[1] === 'duration')) {
         newDb.run('ALTER TABLE wallpapers ADD COLUMN duration INTEGER');
-        saveDatabase();
+        added = true;
         console.log('[Database] Added duration column');
       }
+      if (!cols.some((c: unknown[]) => c[1] === 'sortOrder')) {
+        newDb.run('ALTER TABLE wallpapers ADD COLUMN sortOrder INTEGER');
+        added = true;
+        console.log('[Database] Added sortOrder column');
+      }
+      if (added) saveDatabase();
     }
+  }
+
+  // ─── 迁移：ai_generations 的 CHECK(type IN ('image','html')) → 支持 'video' ───
+  const genTables = newDb.exec("SELECT sql FROM sqlite_master WHERE type='table' AND name='ai_generations'");
+  const genNeedsMigration = genTables.length > 0 && genTables[0].values.length > 0 && (() => {
+    const createSQL = String(genTables[0].values[0][0] || '');
+    return createSQL.includes("'html'") && !createSQL.includes("'video'");
+  })();
+
+  if (genNeedsMigration) {
+    console.log('[Database] Migrating ai_generations table to support video type...');
+    newDb.run('ALTER TABLE ai_generations RENAME TO ai_generations_old');
+    newDb.run(`
+      CREATE TABLE ai_generations (
+        id            TEXT PRIMARY KEY,
+        type          TEXT NOT NULL CHECK(type IN ('image', 'html', 'video')),
+        prompt        TEXT NOT NULL,
+        providerId    TEXT NOT NULL,
+        model         TEXT,
+        resultPath    TEXT,
+        wallpaperId   TEXT REFERENCES wallpapers(id),
+        status        TEXT NOT NULL DEFAULT 'pending',
+        errorMessage  TEXT,
+        createdAt     TEXT DEFAULT (datetime('now', 'localtime'))
+      )
+    `);
+    newDb.run(`
+      INSERT INTO ai_generations (id, type, prompt, providerId, model, resultPath, wallpaperId, status, errorMessage, createdAt)
+      SELECT id, type, prompt, providerId, model, resultPath, wallpaperId, status, errorMessage, createdAt
+      FROM ai_generations_old
+    `);
+    newDb.run('DROP TABLE ai_generations_old');
+    saveDatabase();
+    console.log('[Database] ai_generations migration complete');
   }
 
   // 创建表（新库直接使用新 schema）
@@ -109,14 +150,15 @@ export async function getDatabase(): Promise<SqlJsDatabase> {
       isFavorite    INTEGER DEFAULT 0,
       isAIGenerated INTEGER DEFAULT 0,
       createdAt     TEXT DEFAULT (datetime('now', 'localtime')),
-      lastUsedAt    TEXT
+      lastUsedAt    TEXT,
+      sortOrder     INTEGER
     )
   `);
 
   newDb.run(`
     CREATE TABLE IF NOT EXISTS ai_generations (
       id            TEXT PRIMARY KEY,
-      type          TEXT NOT NULL CHECK(type IN ('image', 'html')),
+      type          TEXT NOT NULL CHECK(type IN ('image', 'html', 'video')),
       prompt        TEXT NOT NULL,
       providerId    TEXT NOT NULL,
       model         TEXT,

@@ -42,6 +42,20 @@ export interface HTMLGenParams {
   existingCode?: string;
 }
 
+/** 视频生成参数（Agnes Video 规范：时长 4-12 秒、分辨率为档位） */
+export interface VideoGenParams {
+  prompt: string;
+  seconds?: number;
+  size?: '720P' | '1080P' | '1K' | '2K';
+  aspectRatio?: '16:9' | '9:16' | '4:3' | '3:4' | '1:1' | '21:9';
+}
+
+/** 视频生成进度 */
+export interface VideoGenProgress {
+  progress: number;
+  status: string;
+}
+
 export interface ImageGenResult {
   success: boolean;
   imagePath?: string;
@@ -138,6 +152,8 @@ contextBridge.exposeInMainWorld('api', {
       ipcRenderer.invoke('library:update', id, data),
     toggleFavorite: (id: string) =>
       ipcRenderer.invoke('library:toggleFavorite', id),
+    reorder: (ids: string[]) =>
+      ipcRenderer.invoke('library:reorder', ids),
     importHTML: (dirPath: string) =>
       ipcRenderer.invoke('library:importHTML', dirPath),
     importVideo: (filePath: string) =>
@@ -150,6 +166,16 @@ contextBridge.exposeInMainWorld('api', {
       ipcRenderer.invoke('ai:generateImage', params),
     generateHTML: (params: HTMLGenParams) =>
       ipcRenderer.invoke('ai:generateHTML', params),
+    generateVideo: (params: VideoGenParams) =>
+      ipcRenderer.invoke('ai:generateVideo', params),
+    /** 订阅视频生成进度，返回取消订阅函数 */
+    onVideoProgress: (callback: (progress: VideoGenProgress) => void) => {
+      const listener = (_event: unknown, progress: VideoGenProgress) => callback(progress);
+      ipcRenderer.on('ai:videoProgress', listener);
+      return () => {
+        ipcRenderer.removeListener('ai:videoProgress', listener);
+      };
+    },
     getProviders: () =>
       ipcRenderer.invoke('ai:getProviders'),
     getHistory: (limit?: number) =>

@@ -84,13 +84,18 @@ export class WallpaperRepository {
       params.push(kw, kw);
     }
 
-    const sortBy = filter?.sortBy || 'createdAt';
-    const sortOrder = filter?.sortOrder || 'desc';
-    const allowedSorts = ['createdAt', 'lastUsedAt', 'name'];
-    const allowedOrders = ['asc', 'desc'];
-    const safeSort = allowedSorts.includes(sortBy) ? sortBy : 'createdAt';
-    const safeOrder = allowedOrders.includes(sortOrder) ? sortOrder : 'desc';
-    query += ` ORDER BY ${safeSort} ${safeOrder}`;
+    // 未指定排序时用「手动拖拽顺序 → 创建时间倒序」；排过序的按 sortOrder 升序在前，没排过的按创建时间靠后
+    if (!filter?.sortBy) {
+      query += ' ORDER BY (sortOrder IS NULL), sortOrder ASC, createdAt DESC';
+    } else {
+      const sortBy = filter.sortBy;
+      const sortOrder = filter.sortOrder || 'desc';
+      const allowedSorts = ['createdAt', 'lastUsedAt', 'name'];
+      const allowedOrders = ['asc', 'desc'];
+      const safeSort = allowedSorts.includes(sortBy) ? sortBy : 'createdAt';
+      const safeOrder = allowedOrders.includes(sortOrder) ? sortOrder : 'desc';
+      query += ` ORDER BY ${safeSort} ${safeOrder}`;
+    }
 
     if (filter?.limit) {
       query += ' LIMIT ?';
@@ -190,6 +195,18 @@ export class WallpaperRepository {
   }
 
   /**
+   * 按给定 id 顺序写入拖拽排序（未出现在列表里的保持原样）
+   */
+  async reorder(ids: string[]): Promise<void> {
+    if (!ids || ids.length === 0) return;
+    const db = await getDatabase();
+    ids.forEach((id, index) => {
+      db.run('UPDATE wallpapers SET sortOrder = ? WHERE id = ?', [index, id]);
+    });
+    saveDatabase();
+  }
+
+  /**
    * 将数据库行映射为 Wallpaper 对象
    */
   private mapRow(columns: string[], row: unknown[]): Wallpaper {
@@ -209,6 +226,7 @@ export class WallpaperRepository {
       isAIGenerated: (obj.isAIGenerated as number) === 1,
       createdAt: obj.createdAt as string,
       lastUsedAt: (obj.lastUsedAt as string) || null,
+      sortOrder: obj.sortOrder === null || obj.sortOrder === undefined ? null : Number(obj.sortOrder),
     };
   }
 }

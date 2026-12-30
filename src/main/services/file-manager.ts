@@ -143,6 +143,21 @@ export class FileManager {
   }
 
   /**
+   * 保存 AI 生成的视频文件
+   *
+   * @param buffer 视频二进制数据
+   * @param ext 扩展名（默认 .mp4）
+   * @returns 保存后的文件路径
+   */
+  saveAIGeneratedVideo(buffer: Buffer, ext: string = '.mp4'): string {
+    const safeExt = ext.startsWith('.') ? ext : `.${ext}`;
+    const filename = `ai_${uuidv4()}${safeExt}`;
+    const destPath = path.join(this.videoDir, filename);
+    fs.writeFileSync(destPath, buffer);
+    return destPath;
+  }
+
+  /**
    * 生成缩略图
    *
    * @param imagePath 图片路径

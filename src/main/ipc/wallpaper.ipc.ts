@@ -245,6 +245,17 @@ export function registerWallpaperIpc(): void {
     }
   });
 
+  // 拖拽排序：按传入的 id 顺序写 sortOrder
+  ipcMain.handle('library:reorder', async (_event, ids: string[]) => {
+    try {
+      await wallpaperRepo.reorder(ids.filter((id) => !isBuiltinWallpaperId(id)));
+      return { success: true };
+    } catch (err) {
+      console.error('[IPC] Failed to reorder wallpapers:', err);
+      return { success: false, error: String(err) };
+    }
+  });
+
   // 导入 HTML 目录
   ipcMain.handle('library:importHTML', async (_event, dirPath: string) => {
     try {

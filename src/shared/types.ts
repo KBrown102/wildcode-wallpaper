@@ -15,6 +15,8 @@ export interface Wallpaper {
   isAIGenerated: boolean;
   createdAt: string;
   lastUsedAt: string | null;
+  /** 手动拖拽排序的位置（null = 还没排过，按创建时间倒序排在后面） */
+  sortOrder?: number | null;
 }
 
 export interface ListFilter {
@@ -43,6 +45,28 @@ export interface HTMLGenParams {
   resolution?: { width: number; height: number };
   /** 优化模式：传入原始 HTML 代码，AI 基于此代码进行修改 */
   existingCode?: string;
+}
+
+/** 视频接口规范：三家建任务/轮询/取成品的方式完全不同 */
+export type VideoProtocol = 'agnes' | 'seedance' | 'sora';
+
+/** 视频生成参数 */
+export interface VideoGenParams {
+  prompt: string;
+  /** 接口规范，缺省读设置里的 aiVideoProtocol */
+  protocol?: VideoProtocol;
+  /** 秒数：Agnes 4-12；Seedance 4-30；Sora 4/8/12 */
+  seconds?: number;
+  /** 分辨率档位：Agnes 720P/1080P/1K/2K；Seedance 480p/720p/1080p/4k */
+  size?: string;
+  /** 画幅比例（Sora 不支持画幅，改用 size 传像素串） */
+  aspectRatio?: string;
+}
+
+/** 视频生成进度（异步任务轮询时推给渲染进程） */
+export interface VideoGenProgress {
+  progress: number;
+  status: string;
 }
 
 export interface ImageGenResult {
@@ -93,6 +117,12 @@ export interface AppSettings {
   aiHtmlModel: string;
   aiHtmlBaseUrl: string;
   aiHtmlApiKey: string;
+  // 视频生成专用模型（异步任务，与生图接口分开；留空则继承上面的 Key/Base）
+  aiVideoModel: string;
+  aiVideoBaseUrl: string;
+  aiVideoApiKey: string;
+  // 视频接口规范（Agnes / 豆包 Seedance / OpenAI Sora）
+  aiVideoProtocol: VideoProtocol;
   // 应用偏好
   autoStart: boolean;
   language: 'zh' | 'en';
@@ -118,7 +148,7 @@ export interface AppSettings {
 
 export interface AIGeneration {
   id: string;
-  type: 'image' | 'html';
+  type: 'image' | 'html' | 'video';
   prompt: string;
   providerId: string;
   model: string | null;

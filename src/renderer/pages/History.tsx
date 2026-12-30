@@ -6,6 +6,7 @@ import {
   LoadingOutlined,
   PictureOutlined,
   CodeOutlined,
+  VideoCameraOutlined,
 } from '@ant-design/icons';
 import type { AIGeneration } from '../../shared/types';
 
@@ -65,7 +66,9 @@ const History: React.FC = () => {
     try {
       const res = item.type === 'image'
         ? await window.api.wallpaper.setImage(item.wallpaperId, 'fill')
-        : await window.api.wallpaper.setHTML(item.wallpaperId);
+        : item.type === 'video'
+          ? await window.api.wallpaper.setVideo(item.wallpaperId)
+          : await window.api.wallpaper.setHTML(item.wallpaperId);
       if (res.success) message.success('已设为壁纸');
       else message.error(res.error || '设置失败');
     } catch (err) {
@@ -109,7 +112,9 @@ const History: React.FC = () => {
                   ) : (
                     item.type === 'image'
                       ? <PictureOutlined style={{ color: C.text3, fontSize: 20 }} />
-                      : <CodeOutlined style={{ color: C.text3, fontSize: 20 }} />
+                      : item.type === 'video'
+                        ? <VideoCameraOutlined style={{ color: C.text3, fontSize: 20 }} />
+                        : <CodeOutlined style={{ color: C.text3, fontSize: 20 }} />
                   )}
                 </div>
 
@@ -121,7 +126,7 @@ const History: React.FC = () => {
                     </Tag>
                     <Tag style={{ margin: 0, fontSize: 11, background: 'var(--surface-06)',
                       color: C.text2, border: 'none' }}>
-                      {item.type === 'image' ? '图片' : 'HTML'}
+                      {item.type === 'image' ? '图片' : item.type === 'video' ? '视频' : 'HTML'}
                     </Tag>
                     <span style={{ fontSize: 11, color: C.text3 }}>{item.providerId}</span>
                     <span style={{ fontSize: 11, color: C.text3, marginLeft: 'auto' }}>

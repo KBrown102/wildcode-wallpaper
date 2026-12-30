@@ -8,6 +8,8 @@ import type {
   ListFilter,
   ImageGenParams,
   HTMLGenParams,
+  VideoGenParams,
+  VideoGenProgress,
   ImageGenResult,
   HTMLGenResult,
   EvaluationResult,
@@ -68,12 +70,15 @@ export interface AppApi {
     remove: (id: string) => Promise<{ success: boolean; error?: string }>;
     update: (id: string, data: Partial<Wallpaper>) => Promise<Wallpaper>;
     toggleFavorite: (id: string) => Promise<{ isFavorite: boolean }>;
+    reorder: (ids: string[]) => Promise<{ success: boolean; error?: string }>;
     importHTML: (dirPath: string) => Promise<ImportResult>;
     importVideo: (filePath: string) => Promise<ImportResult>;
   };
   ai: {
     generateImage: (params: ImageGenParams) => Promise<ImageGenResult & { generation?: AIGeneration }>;
     generateHTML: (params: HTMLGenParams) => Promise<HTMLGenResult & { generation?: AIGeneration }>;
+    generateVideo: (params: VideoGenParams) => Promise<{ success: boolean; error?: string; generation?: AIGeneration }>;
+    onVideoProgress: (callback: (progress: VideoGenProgress) => void) => () => void;
     getProviders: () => Promise<Array<{ id: string; name: string; models: string[]; baseUrl?: string }>>;
     getHistory: (limit?: number) => Promise<AIGeneration[]>;
     deleteHistory: (id: string) => Promise<{ success: boolean; error?: string }>;
