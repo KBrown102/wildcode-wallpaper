@@ -8,7 +8,7 @@
   "publish": [
     {
       "provider": "generic",
-      "url": "https://wildcode-downloads.oss-cn-chengdu.aliyuncs.com/wallpaper/"
+      "url": "https://github.com/KBrown102/wildcode-wallpaper/releases/latest/download/"
     }
   ],
   "files": [

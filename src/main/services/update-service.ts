@@ -5,7 +5,7 @@ import { getSetting, setSetting } from './settings-service';
 /**
  * 自动更新。
  *
- * 更新源在 electron-builder.json 的 publish 段（generic provider，指向阿里云下载 OSS 桶），打包时
+ * 更新源在 electron-builder.json 的 publish 段（generic provider，指向 GitHub Releases 的 latest/download），打包时
  * electron-builder 会往 resources 里写 app-update.yml，这里不用再拼地址。
  *
  * 三种情况不做检查：

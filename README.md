@@ -26,7 +26,7 @@
 
 ## 下载
 
-到 [Releases](https://github.com/KBrown102/wildcode-wallpaper/releases) 下载 NSIS 安装版或便携版。官网下载按钮走阿里云下载专用 OSS 桶（`wildcode-downloads/wallpaper/`，与 Release 同版本同文件）；自动更新也走该 OSS 目录（`publish` 为 generic provider）。发版时把安装包、便携版、blockmap、`latest.yml` 和 `SHA256SUMS-<version>.txt` 同名上传到 `wildcode-downloads` 桶的 `wallpaper/`。
+到 [Releases](https://github.com/KBrown102/wildcode-wallpaper/releases) 下载 NSIS 安装版或便携版。官网下载按钮与自动更新都走 GitHub Releases（`publish` 为 generic provider，指向 `https://github.com/KBrown102/wildcode-wallpaper/releases/latest/download/`）。发版时把安装包、便携版、blockmap、`latest.yml` 和 `SHA256SUMS-<version>.txt` 上传到 GitHub Release。
 
 ## 快速开始
 
@@ -150,7 +150,7 @@ src/
 
 ## 自动更新怎么做的
 
-走 `electron-updater` 的 GitHub provider。仓库地址写在 `electron-builder.json` 的 `publish` 段，打包时自动生成两个文件：`app-update.yml` 随安装包进 resources，`latest.yml` 放在产物目录里发给用户比对版本。
+走 `electron-updater` 的 generic provider，指向 GitHub Releases 的 `releases/latest/download/`。地址写在 `electron-builder.json` 的 `publish` 段，打包时自动生成两个文件：`app-update.yml` 随安装包进 resources，`latest.yml` 放在产物目录里发给用户比对版本。
 
 运行顺序：启动 30 秒后查一次 GitHub Release，同一天只查一次（日期记在 `settings.json` 的 `lastUpdateCheck`，只在真拿到结果时记账，失败不记，好让网络恢复后重启能补查）。查到了先不下载，在设置页「软件更新」里显示版本号和更新说明，点「下载」才开始拉；下完再点「重启并安装」才换版本。开发模式（`app.isPackaged === false`）和便携版直接跳过，免得覆盖开发环境或塞进临时目录。
 
